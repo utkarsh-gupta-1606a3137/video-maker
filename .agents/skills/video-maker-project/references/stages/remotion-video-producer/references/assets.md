@@ -1,0 +1,21 @@
+# Asset preparation
+
+An asset can be a supplied file or a layer you construct from the board. The production project needs each required element in a form that supports its planned action. Organize decisions by scene and element ID, and define shared media once.
+
+| What the storyboard calls for | What to use or prepare |
+|---|---|
+| A diagram, simple UI, or stylized scenery | Draw the specified forms as React/HTML/CSS or SVG. Keep independently animated shapes in their own elements or SVG groups. Match the style frame’s palette, silhouettes, scale, line weight and visual hierarchy. |
+| A photographic background or rich painted scene | Use a matching approved still or clip as local media. A single still can support a fixed view or an overall pan or zoom when specified. Check the crop and spare image area at both ends. |
+| Parallax, occlusion or a character moving through scenery | Use clean separable layers with the right transparency and front-to-back order. Prepare usable layers from approved art when extraction is feasible. A moving foreground may reveal hidden background, which needs a clean layer underneath. |
+| Character movement | A separate cutout can translate, rotate or scale. A walk, gesture or expression change needs corresponding poses, editable parts, a sprite sequence or appropriate animated media. |
+| Typography, captions and sound | Resolve the specified font and script glyphs, exact copy or approved caption source, and required media. Preserve the storyboard’s timing and relationship to narration. |
+
+Start with the approved local files and recipes in the handoff. Draw directly when the recipe specifies a treatment you can reproduce. If an asset requires sourcing, editing or generation, resolve it in an authorized asset preparation step and bring the approved local result into preflight. Check the terms for sourced media and record useful source and attribution information. Use the same approved character, object and background across shots when continuity requires it.
+
+A style frame establishes what a shot should look like. Use it directly on screen when it is approved for that use, suited to the framing and goes through the required motion intact. When the storyboard needs independent movement, refer to its editable parts, reconstruct them from the specified design, or obtain the appropriate layers. Keep editable source for constructed artwork and package media files locally so preview and rendering use the same inputs.
+
+## Forest example
+
+For a flat illustrated forest, build a far canopy, trunks in the middle, and leaves at the front as separate SVG groups. If the board calls for sideways camera motion, move the front group farther than the middle group and the canopy least. Reuse the approved palette and silhouettes. An animal the board says to move behind a trunk goes on its own layer between the relevant groups. Provide room at the edges for the full camera path and inspect the composition at its extremes.
+
+For a photoreal forest, start with an approved photo, footage or layered artwork that has the required look. A flattened reference for a parallax shot needs to be turned into usable layers or replaced with an approved shot that already performs the planned action. If the camera move is open to revision, propose a whole-image push-in for approval. For a locked tracking shot, keep the intended move. An issue can read **Visual director · S04 forest — please supply clean depth layers, the occluding trunk and a matching animated fox walk, or an approved clip that already performs the shot.**

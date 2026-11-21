@@ -1,0 +1,4 @@
+interface:
+  display_name: "Video Maker (Project)"
+  short_description: "Produce and review a narrated lesson video"
+  default_prompt: "Use $video-maker-project to turn the supplied lesson into a narrated video."

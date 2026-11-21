@@ -1,0 +1,8 @@
+{
+  "library_dir": "videos",
+  "channel_profile": "channel-profile.md",
+  "vaani_dir": null,
+  "whisper_model_dir": null,
+  "whisper_language": "auto",
+  "browser_executable": null
+}
