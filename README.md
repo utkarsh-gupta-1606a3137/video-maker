@@ -63,6 +63,11 @@ You can use an absolute path, a path relative to the project folder, or a path t
 | `whisper_language` | `auto` | If automatic language recognition gives incorrect results, set a language code such as `en` or `hi`. This setting applies to the project-managed Vaani installation. |
 | `browser_executable` | `null` | If the Remotion browser download is unavailable, set the path to a local Chromium-compatible executable. |
 
+The bundled skill's [workflow memory](.agents/skills/video-maker-project/MEMORY.md)
+defines shared teaching and production preferences. Your channel profile can set
+different preferences for your channel. Each guide also has a `LEARNINGS.md`
+for practices under trial and a `MEMORY.md` for approved choices specific to that role.
+
 ### Use an existing Vaani installation
 
 Set `vaani_dir` to the path of the existing installation. Run `./setup` to check the installation. Vaani uses its current Whisper settings and its usual job and cache folders.

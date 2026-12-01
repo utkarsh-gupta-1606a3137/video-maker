@@ -8,11 +8,13 @@ Status: <Complete for estimated mapping / Partial — affected IDs and reason>
 Master: <filename, revision or SHA-256> | Language: <spoken language>
 Timings: <JSON filename, SHA-256> | Schema: vaani-word-timestamps/1
 Audio: <filename> | SHA-256: <JSON-reported hash>
-Identity: <verified against supplied audio / JSON-reported only / mismatch>
+Identity: <check result and who checked / JSON-reported only / mismatch>
 Duration: <seconds, JSON-reported unless independently checked>
 Evidence: <ASR estimates; exact/contextual matching; shared limitations>
-Listening: <none / actual checked passages and observations>
+Listening: <unavailable / actual checked passages, reviewer and observations>
 Comparison: <script vs ASR coverage; suspected or confirmed differences>
+Pace (optional): <spoken WPM and duration basis | overall WPM and runtime basis | unavailable evidence>
+Added gaps: <affected span boundaries, measured duration and evidence, when supported>
 Word refs: sN:wM = zero-based segment/word ARRAY indices; ranges inclusive.
 
 B02.N01 | <start–end s, partial boundary, or UNRESOLVED>
@@ -23,6 +25,10 @@ Pause/delivery: <supported observation and evidence; only when useful>
 ```
 
 State shared limitations once. A cue normally needs only a meaning label, original phrase, time and word references; add local detail for consequential mismatches or uncertain endpoints. Probability values are optional evidence, not an invented confidence score.
+
+Use the pace and added-gap fields when relevant to the run. State what could
+be measured from assembly or audio evidence. A gap in ASR words alone cannot
+establish silence. Keep independent review and test reports outside this handoff.
 
 The master holds complete narration and visual intent. Add a short `Text:` locator only for assigned IDs or hard-to-find passages. Account for a span needing no finer cue with its supported range and `No additional visual cue`. Add `Unmatched speech` only for extra/repeated ASR material or an unassigned interval.
 

@@ -4,7 +4,7 @@ Use one Markdown handoff with a short source block and the two sections below. L
 
 ## Source block
 
-Identify the viewer title separately from any internal lesson ID. Give the master script revision or identity, narration analysis reference with timing basis, and final audio reference and duration when known. Record material timing or identity limitations. Carry forward supplied audience, video format, budget, assets and other constraints that affect the direction. State any defaults you choose. Report `Direction only`, `Storyboard ready for rough preview`, or `Partial storyboard` with the affected scene IDs and reason. Readiness requires sufficient resolved instructions and the inputs the production author actually needs, including the recording for a timed preview.
+Identify the viewer title separately from any internal lesson ID. Give the master script revision or identity, narration analysis reference with timing basis, and final audio reference and duration when known. Record material timing or identity limitations. Carry forward supplied audience, video format, budget, assets and other constraints that affect the direction. State any defaults you choose. Report `Direction only`, `Storyboard ready for production`, or `Partial storyboard` with the affected scene IDs and reason. Readiness requires sufficient resolved instructions and the inputs the production author actually needs, including the recording for a timed preview.
 
 ## Pass 1. Visual direction
 
@@ -12,8 +12,8 @@ Identify the viewer title separately from any internal lesson ID. Give the maste
 |---|---|
 | Approach | The viewer takeaway, chosen representation, and why it fits. Include what the picture must make evident and the limits of any analogy. |
 | Visual progression | The setup, evidence or change, and conclusion in a few beats. Keep the source's comparisons, causes and alternatives intact. |
-| Shared look and motion | The visual hierarchy, treatment of recurring objects/states, readable typography and colour choices, and named reusable motion rules. Reference an existing style frame or supply a representative one for a new look. Specify which details matter and use text or shape as well as colour when a status distinction matters. |
-| Hardest moment | Rough panels for the important states and a short check against the speech window when available. Record what the panels communicate with the narration muted and which changes resolved any misleading reading. |
+| Shared look and motion | Specify typography, layout, color, recurring objects and motion rules in text. List exact text for recurring elements. |
+| Hardest moment | Describe the setup, trigger, result and unchanged state as written steps. Include the narration window and expected inference. |
 
 ## Worked visual example
 
@@ -41,7 +41,7 @@ Exit | <last visible state, transition, what carries forward or resets>
 Issue | <owner · span> — <viewer consequence>. <evidence>. <correction or decision needed>
 ```
 
-Scene bounds and action times refer to the final recording's global clock. Use an explicit start/end or a resolvable anchor with offset and duration. Assign relevant speech intervals to scenes, and show what occupies any gap or transition. An ASR estimate supports synchronization within its limits. A director's chosen visual time is a design decision and should be presented as such even when it coincides with an estimated word time. If no safe timing can be chosen, identify the affected item and leave its time open. One missing endpoint need not stop a scene with a usable broader anchor.
+Scene bounds and action times refer to the final recording's global clock. Use an explicit start/end or a resolvable anchor with offset and duration. Assign relevant speech intervals to scenes. Show what stays visible through the next related line or transition. Record the purpose and length of any intentional silent beat. An ASR estimate supports synchronization within its limits. A director's chosen visual time is a design decision and should be presented as such even when it coincides with an estimated word time. If no safe timing can be chosen, identify the affected item and leave its time open. One missing endpoint need not stop a scene with a usable broader anchor.
 
 Describe motion through observable changes. Give direction, target or path where it affects the explanation. Name the state that continues and when it ends. Include intended camera changes, layers or exact placement where they change meaning, focus or fidelity to the look. Give an intended sound treatment and reference or construction direction when it matters. Tie sound cues to the same named event as the visual. Final mixing belongs to production.
 
@@ -60,4 +60,4 @@ Suppose the lesson explains a possible outcome where server work completes and t
 
 If the script establishes only a delay, show the waiting state and the unknown outcome. A claim that a particular reply was lost needs source support. A blocking timing note can be as short as: **Narration analysis · B02.N03 — Two matches for the reveal phrase. Confirm the intended occurrence.**
 
-Before handoff, trace each critical change to the master, each required sync point to usable evidence or an explicit visual decision, and each referenced element to an asset or build instruction. A production author should be able to assemble the rough preview and tell where a remaining question must be resolved.
+Link required changes to the master, timing evidence, and asset or build instructions. Make every creative decision needed for implementation clear in the written handoff.

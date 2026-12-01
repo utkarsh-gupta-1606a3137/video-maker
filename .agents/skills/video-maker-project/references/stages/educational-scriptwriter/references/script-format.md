@@ -4,7 +4,9 @@ Use one integrated Markdown document with three layers: an English orientation, 
 
 ## 1. Orientation — English, non-spoken
 
-Briefly identify the source and applicable editor decisions, audience and expected prior knowledge, intended outcome and required coverage, scope exclusions and accepted simplifications, running example, and any supplied duration/format constraint. State the narration language from the content, separately from the language of editorial instructions or conversation.
+Record two short lines before drafting the outline. **Audience** names the intended viewer and what the explanation can assume they already understand. **Outcome** finishes “By the end, the viewer should be able to…” with a specific explanation, distinction, or application in the actual subject.
+
+Briefly identify the source and applicable editor decisions, required coverage, scope exclusions and accepted simplifications, running example, and any supplied duration or format constraint. State the narration language from the content, separately from the language of editorial instructions or conversation.
 
 Preserve an approved brief's substance without copying the whole article. Label inferred objectives or presentation assumptions. Do not invent approved scope or require a formal brief when the supplied material establishes the task. Route consequential scope ambiguity through the manual editor handoff.
 

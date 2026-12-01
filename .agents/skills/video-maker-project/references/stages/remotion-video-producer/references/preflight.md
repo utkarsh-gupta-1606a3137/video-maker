@@ -2,7 +2,7 @@
 
 Use preflight to verify a supplied storyboard can be built with the resources already available. Resolve missing creative choices with the visual director and prepare required assets before building scenes. A recipe is sufficient when the board specifies the visual form, layers and movement well enough to recreate them in code.
 
-1. **Compare the inputs.** Read every scene and referenced visual. Confirm the named recording and reported identity. Check that copy, framing, important states, cue decisions, exits and audio treatment are specified. Resolve the appearance and motion of every required element with its file or recipe. Check that any media you rely on will play locally. Confirm the project dependencies, compatible local Remotion CLI, and the local probe/browser needed for the requested deliverable. Run this check against the actual project environment.
+1. **Compare the inputs.** Read the written scenes and check their asset references. Confirm the named recording and reported identity. Check that copy, framing, important states, cue decisions, exits and audio treatment are specified. Resolve the appearance and motion of every required element with its file or recipe. List the needed media formats, project dependencies, Remotion CLI, probe, and browser. The technical tester checks media metadata and runtime availability in the actual project environment before the build proceeds.
 2. **Compile the frame plan.** Use the approved scene and action schedule. Resolve relative anchors to global times before converting to integer frames. Round each shared boundary once. Treat ranges as `[start, end)`, with the final frame count large enough to cover the single, unaltered narration and approved ending. An instant change occupies at least one frame. Enter explicit hold or transition coverage for the full timeline. Overlapping actions can share a range. A persistent action crossing a scene boundary can keep one continuous implementation, with its coverage noted in each owning scene.
 3. **Lock inputs in `production.json`.** Write it beside the project’s package manifest. Include every required scene, event and asset, even if reused. Copy or reference local inputs within the project and record their SHA-256 digests. Compare the fresh plan to the complete storyboard once to catch omissions. Keep only unresolved production decisions in `blockers`, phrased as short notes for their owner. A resolved, wider timing anchor can support a planned action without claiming a more precise ASR boundary.
 
@@ -21,11 +21,11 @@ Keep the source board as the visual authority. Load the resolved frame data into
 
 ## Run the gates
 
-From the project directory, call the validator from the skill’s installed `scripts` directory. Supply the actual path to the script. Add `--ffprobe /path/to/ffprobe` when a local probe is outside `PATH` and is needed for compressed audio or export checks.
+In a managed run, the technical testing subagent runs this pass after the producer hands off the locked plan. In standalone work, run it separately from planning and building. From the project directory, call the validator from the skill’s `scripts` directory. Supply the actual path to the script. Add `--ffprobe /path/to/ffprobe` when a local probe is outside `PATH` and is needed for compressed audio or export checks.
 
 ```sh
 python3 /path/to/check_production.py production.json
 python3 /path/to/check_production.py production.json --check-export out/video.mp4
 ```
 
-Run the first command before creating scenes and again before final export. Use the second after export with the actual local MP4. A nonzero exit identifies a blocker to fix. The checks can verify declared inputs, frame coverage, asset references and stream properties. A comparison with the storyboard, a view of the important states and a listening check when available establish visual fidelity and perceived sync. Record which of these were actually checked.
+Run the first command before creating scenes and again before final export. Use the second after export with the actual local MP4. A nonzero exit identifies a blocker to fix. The checks can verify declared inputs, frame coverage, asset references and stream properties. Return the commands, checked revision and results to the manager. The separate review pass records the storyboard comparison, visible evidence and any listening coverage used to assess teaching quality and perceived sync.

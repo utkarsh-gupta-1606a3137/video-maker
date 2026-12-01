@@ -1,6 +1,6 @@
 # Video Maker agent instructions
 
-Read [README.md](README.md) for setup commands and configuration. For video production, read the [project skill](.agents/skills/video-maker-project/SKILL.md) and its linked stage instructions. If your agent does not load project skills automatically, read those files directly.
+Read [README.md](README.md) for setup commands and configuration. For video production, read the [project skill](.agents/skills/video-maker-project/SKILL.md) and its linked stage instructions. The main thread coordinates production through the [team, review, and testing contract](.agents/skills/video-maker-project/references/team-review.md). If your agent does not load project skills automatically, read those files directly.
 
 ## Check the execution host
 
@@ -25,8 +25,8 @@ Keep machine-specific paths in `config.local.json`. Use the README procedures if
 ## Work on a host without Vaani
 
 - Write or revise the brief, script, and visual plan. If the narration is unavailable, keep the storyboard untimed.
-- To continue the existing narrated workflow, get the final WAV and matching Vaani word timestamps from a supported Mac. Check the `vaani-word-timestamps/1` schema and confirm that the sidecar's `audio.sha256` matches the WAV. Use the stage instructions to check the remaining inputs and timing. Keep incomplete stages pending and report the missing input.
-- You can work on a prepared Remotion project separately. Run `npm ci` in that project with its lockfile. Use a browser and FFprobe for the execution host. Check that the fonts and media are available before preview or export. Use the production validator with the host's FFprobe path when the production manifest is available.
+- To continue the existing narrated workflow, get the final WAV and matching Vaani word timestamps from a supported Mac. Have the separate test role check the `vaani-word-timestamps/1` schema and confirm that the sidecar's `audio.sha256` matches the WAV. Route remaining input and timing checks through the stage instructions. Keep incomplete stages pending and report the missing input.
+- You can work on a prepared Remotion project separately. Run `npm ci` in that project with its lockfile. Use a browser and FFprobe for the execution host. Check that the fonts and media are available before preview or export. When the production manifest is available, have the test role run the validator with the host’s FFprobe path.
 
 ## Keep local files out of Git
 
