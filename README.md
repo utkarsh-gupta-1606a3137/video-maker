@@ -35,6 +35,10 @@ Enter this prompt in the Codex chat.
 
 > Use $video-maker-project to make a short narrated video from `examples/ice-and-water.md`. Show me the preview before you export the final MP4.
 
+### How agents hand off work
+
+The main chat starts the specialist workers. Each author starts an independent reviewer for work through the storyboard. The worker fixes review findings and sends one reviewed handoff to the main chat. Remotion production uses source checks and automated tests. You review the rendered video. See the [team and review workflow](.agents/skills/video-maker-project/references/team-review.md).
+
 ## Video folders
 
 By default, Video Maker creates one folder for each video in `videos/YYYY-MM-DD-title/`. The video folder contains the source material, script, audio, storyboard, and `run-state.json`.

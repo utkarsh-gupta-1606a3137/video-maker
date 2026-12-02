@@ -31,7 +31,7 @@ Keep topic names, products, code identifiers, commands and APIs in their origina
 
 For example, “हमारा code URL से ID निकालता है, database से उस post की row fetch करता है, और उसका title HTML में दिखाता है।” A workflow sentence can say, “दूसरी developer ने code pull किया, लेकिन उसके database में table missing है। Migration run करने पर वही schema change उसके environment में भी apply हो जाता है।” These illustrate vocabulary and flow, leaving topic and explanation choices to the current lesson.
 
-Use familiar vocabulary and natural code-switching in representative explanatory passages. The separate script review explicitly checks both when the script is part of a managed run. Keep the master wording in the speech export. If synthesis needs pronunciation guidance, keep it separate from the canonical script, captions and code identifiers. Hand the affected terms to the manager for a separate listening check in a managed run.
+Use familiar vocabulary and natural code-switching in representative explanatory passages. The separate script review explicitly checks both when the script is part of a managed run. Keep the master wording in the speech export. If synthesis needs pronunciation guidance, keep it separate from the canonical script, captions and code identifiers. Record unclear terms for the narration stage. Reserve audible pronunciation checks in managed runs for the user.
 
 Link visual cues to stable narration-span IDs with English cue descriptions, particularly for non-English narration; see the format reference. Explain the intended meaning in English where needed for a collaborator who does not know the narration language. These rules govern prose: code, identifiers and required literal assets retain their intended exact values.
 
@@ -62,7 +62,7 @@ When the user returns answers or revised content, apply the editor's actual deci
 
 ## Writing handoff
 
-In a managed run, the writer completes the author checks below and sends the script, speech export and one short, technically demanding passage for a first-listen check to the manager. The manager assigns the [script review rubric](references/script-review.md) to a separate reviewer after handoff. The writer makes any resulting script revisions. For a standalone writing task, apply the rubric in a distinct pass after drafting. Use the 0–3 scores when the user asks for a rating or rubric-based feedback. Keep the writing handoff focused on the script and consequential open issues.
+In a managed run, finish the author checks below. Use the team contract supplied in your task to spawn your own independent reviewer. Give it the version of the master and spoken export, the approved source and brief, one demanding passage, and the [script review rubric](references/script-review.md). Receive findings directly and fix them before handing off to the manager. In standalone work, apply the rubric in a distinct pass. Add numeric scores when the user asks for a rating.
 
 Before handoff, check:
 

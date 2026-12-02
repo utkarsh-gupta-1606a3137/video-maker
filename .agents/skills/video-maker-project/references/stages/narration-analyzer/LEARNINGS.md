@@ -22,8 +22,4 @@ narration as the default, with no scheduled silence. Report unavailable timing
 evidence or listening explicitly. Keep the current delivery and playback clock
 in the handoff so the independent reviewer can locate each issue.
 
-**Review condition.** In a separate pass, the reviewer listens to the densest
-representative passage and its transitions at normal playback speed, then
-compares their observations with the handoff. Ask whether the passage is easy
-to follow and the edit sounds natural. Leave the listening result pending when
-playback is unavailable.
+**Review condition.** The reviewer checks the transcript, time evidence, and documented gaps for a demanding passage. Record any actual delivery questions for user playback.

@@ -19,7 +19,7 @@ For a comparison, keep enough of the setup fixed for the cause of the different
 outcome to be visible. If the narration does not establish a meaningful
 correspondence, flag the span to the writer or manager.
 
-**Review condition.** In setup, action, and result panels the reviewer can trace
+**Review condition.** From the written setup, action, and result the reviewer can trace
 what moved or changed and what caused it. At the bridge, they can identify what
 the technical example corresponds to. Derive the objects and actions from the
 current lesson.
@@ -32,7 +32,7 @@ current lesson.
 
 **Try.** Establish the context before going close. Keep the same object recognizable through the cutaway and return to a view that makes the effect and the relevant comparison easy to see.
 
-**Review condition.** With narration muted, check whether the setup, close-up and result make it possible to identify what changed and what stayed fixed. Try it in another suitable lesson before treating this camera pattern as a standard.
+**Review condition.** Check the written setup, close-up, and result for what changes and what stays fixed. Try it in another suitable lesson before treating this camera pattern as a standard.
 
 ## Time the visible evidence to the narration
 
@@ -63,10 +63,4 @@ much at once, sequence the reveals, simplify the view or ask the writer to
 shorten the passage. Use normal narration flow by default and document any
 teaching purpose for an added silent beat.
 
-**Review condition.** In a separate review pass, inspect setup, trigger and
-result in order with the voice muted. Keep labels that identify the evidence.
-Trace transfers through their destination and check state continuity through
-the cut. Play the passage at normal speed with narration and check that the
-evidence is visible when needed and that the spoken transition flows naturally.
-For managed runs the independent reviewer records these findings and routes
-fixes through the manager.
+**Review condition.** Check the written setup, trigger, and result in order. Trace transfers to their destination and confirm which visible state continues across the cut. Check cue placement against the accepted timing evidence. The reviewer gives findings directly to the storyboard owner.

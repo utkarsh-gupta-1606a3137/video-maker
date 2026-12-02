@@ -1,18 +1,18 @@
 # Stage and resume contract
 
-Use the bundled [run-state helper](../scripts/run_state.py). Run `./setup new <slug>` from the project root to create a new run and use the helper directly for an existing run. Resolve file arguments relative to the run folder or provide absolute paths inside it. Copy or author only what this run needs. Keep meaningful issues and decisions in a short `decisions.md` alongside the state. Record the owner, affected artifact revision and decision. The manager accepts a revision after confirming the independent review and test evidence matches it and any user review requirement is fulfilled. The helper records file identity, not editorial approval.
+Use the bundled [run-state helper](../scripts/run_state.py). Run `./setup new <slug>` from the project root to create a new run and use the helper directly for an existing run. Resolve file arguments relative to the run folder or provide absolute paths inside it. Copy or author only what this run needs. Keep meaningful issues and decisions in a short `decisions.md` alongside the state. Record the owner, affected artifact revision and decision. The manager accepts a revision after confirming that the relevant reviewer and tester reports cover those files and that any user approval is complete. Record the report paths in the acceptance note. The helper records file identity. The reports provide review and test evidence.
 
 ```bash
 python3 <helper> init <run-dir>
 python3 <helper> status <run-dir>
-python3 <helper> accept <run-dir> brief --artifact source=lesson.md --artifact brief=brief.md --note "Audience, claims and viewer title checked against supplied lesson"
+python3 <helper> accept <run-dir> brief --artifact source=lesson.md --artifact brief=brief.md --note "Brief review passed. Evidence in reviews/brief.md"
 ```
 
-Pass only arguments for completed artifacts with the applicable independent review and technical test evidence recorded. Recheck status on resume and after accepting a changed handoff. Keep a single coordinator for a run. An artifact can be reused when its own bytes and required input identities still match. The first pending or stale stage is where the normal production sequence resumes. Save unresolved issues in `decisions.md` before stopping. Imported work needs the same review and provenance as newly produced work. An audio hash ties a timestamp file to a recording. Use source or playback evidence as needed to establish whether that recording contains the intended speech.
+Pass only arguments for completed artifacts with the applicable independent review and technical test evidence recorded. Recheck status on resume and after accepting a changed handoff. Keep a single coordinator for a run. An artifact can be reused when its own bytes and required input identities still match. The first pending or stale stage is where the normal production sequence resumes. Save unresolved issues in `decisions.md` before stopping. Imported work needs the same review and provenance as newly produced work. Use an audio hash to verify recording identity. Use the transcript and approved speech text to check wording. Record any open playback questions for the user.
 
 ## Team and independent checks
 
-Apply the [team, review, and testing contract](team-review.md). Assign independent review through the written storyboard and keep technical testing separate. Accept production from source and automated export evidence.
+Apply the [team, review, and testing contract](team-review.md). The author runs the required independent review and sends one reviewed handoff. The separate tester records applicable technical results. The manager advances the run after the checks pass.
 
 ## Channel preferences
 
@@ -70,16 +70,15 @@ For narration, use the executable printed on the `Vaani:` line with the voice an
 "<vaani>" synthesize --resume "<Vaani job-dir>" --output "<run-dir>/narration.wav" --word-timestamps --json
 ```
 
-Before synthesis, the Narration Producer supplies the voice, language, effective Vaani settings, and planned post-processing for the script handoff. Record a proposed pause only when it supports a concrete viewer task. Record the Vaani job path when available. Resume that job only if it was created from the same accepted speech and settings. Wait for the process and check its outputs before starting a second invocation.
+Before script acceptance, ask the Narration Producer for the voice, language, effective Vaani settings, and planned post-processing. Reuse that worker for synthesis when the script and settings are accepted. Record a proposed pause only when it supports a concrete viewer task. Record the Vaani job path when available. Resume that job only if it was created from the same accepted speech and settings. Wait for the process and check its outputs before starting a second invocation.
 
 If the Vaani worker reports that Metal is unavailable in the sandbox, use a scoped local execution approval when available. A WAV and matching timestamp file made by the same command in Terminal can also be used after the usual handoff checks.
 
 If recognition comes back in the wrong language or largely unrelated to the speech, keep the recording and inspect Vaani's effective Whisper language and the sidecar warnings. A successful process and matching audio hash can still accompany unusable timing. Recover timing with a compatible local configuration or leave the affected timing unresolved. Preserve the authored lesson language and keep any draft dependent on those times marked as such.
 
-For a new editable project, run `./setup scaffold <run-dir>` from the project root. This copies the pinned starter to `remotion-project/`. Keep a user-supplied project when one is designated. Use the resolved browser path with the Remotion CLI and the resolved FFprobe path with the [production validator](../scripts/check_production.py). From the editable project:
+For a new editable project, run `./setup scaffold <run-dir>` from the project root. This copies the pinned starter to `remotion-project/`. Keep a user-supplied project when one is designated. Use the resolved browser path with the Remotion CLI and the resolved FFprobe path with the [production validator](../scripts/check_production.py). Open Studio for the user only when the user requests a preview. Export from the editable project.
 
 ```bash
-npm run studio -- --browser-executable "<browser>"
 npm run render -- Video "out/<video>.mp4" --browser-executable "<browser>"
 ```
 
@@ -93,6 +92,6 @@ Use the real composition ID if it differs from the starter's `Video`. If the ren
 
 ## Changes after acceptance
 
-Reopen a stage before deliberately repairing it when its recorded files still match. Use `python3 <helper> reopen <run-dir> <stage> --reason "short reason"`. Keep accepted upstream work. Reaccept the stage after its checks pass. If exact bytes and relevant inputs are unchanged, dependent work may stay reusable. A visual-only fix should leave narration and analysis untouched. A change in speech or voice reopens audio and timestamps. A changed master reopens analysis even when the spoken export is identical. Dispatch separate checks for impacted scenes and timing after subsequent changes. Route reused downstream artifacts for another independent review if a new finding changes what those artifacts communicate even when their files match.
+Reopen a stage before deliberately repairing it when its recorded files still match. Use `python3 <helper> reopen <run-dir> <stage> --reason "short reason"`. Keep accepted upstream work. Reaccept the stage after its checks pass. If exact bytes and relevant inputs are unchanged, dependent work may stay reusable. A visual-only fix should leave narration and analysis untouched. A change in speech or voice reopens audio and timestamps. A changed master reopens analysis even when the spoken export is identical. Give an affected revision back to its original owner. The owner reuses its reviewer if review applies. The tester repeats affected technical checks. Review a reused downstream artifact again if a new finding changes what it communicates.
 
 Call out what blocks delivery when a critical source, cue, asset, environment or editorial decision is unresolved. Timing uncertainty can support a wider storyboard cue if it preserves meaning and the director can justify it from the evidence. A cue-relative board or an exploratory render with unresolved decisions is a draft.

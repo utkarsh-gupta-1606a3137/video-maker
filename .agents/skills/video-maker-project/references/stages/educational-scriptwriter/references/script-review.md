@@ -1,12 +1,12 @@
 # Educational video script review
 
-Use the intended audience, assumed prior knowledge and observable learning outcome from the brief or script orientation. For a review without a brief, state a reasonable provisional audience and outcome based on the supplied material. Review the script and any supplied visual directions as one explanation. Note any missing evidence relevant to your judgment. In a managed Video Maker run, the reviewer runs this pass separately after the writer's handoff and reports findings to the manager.
+Use the intended audience, assumed prior knowledge and observable learning outcome from the brief or script orientation. For a review without a brief, state a reasonable provisional audience and outcome based on the supplied material. Review the script and any supplied visual directions as one explanation. Note any missing evidence relevant to your judgment. In a managed Video Maker run, the reviewer returns a verdict and findings directly to the writer.
 
 ## Review from the viewer's perspective
 
 Follow the script in order at the intended speaking pace. Estimate first-listen flow from the script and cues if there is no recording. Use only information that has appeared in the narration or a visual cue by that point. Write the expected viewer takeaway in plain language and trace each essential part to a line or cue. Try one fresh case in the subject that calls for the stated outcome. Check whether the script supplies enough reasoning to explain the answer. If the script includes a prediction and reveal, check that it gives the viewer time to think and that the reveal explains the answer.
 
-Read a short, technically demanding passage aloud at the proposed rate. Check whether dense wording, crowded cues, or a result disappearing too soon causes the difficulty. Prefer a focused correction to a blanket speed change or a pause after every beat. Evaluate actual pace and gap naturalness against the recording once it exists.
+Read a short, technically demanding passage aloud at the proposed rate. Check whether dense wording, crowded cues, or a result disappearing too soon causes the difficulty. Prefer a focused correction to a blanket speed change or a pause after every beat. Use the written script for this review. In managed runs, leave actual pace and audible gaps for user playback.
 
 For Hinglish, include vocabulary familiarity in the plain-language and first-listen checks. Read a representative passage and check whether common English words and engineering verbs remain recognizable inside natural Hindi sentences. Flag formal translations such as “पंक्ति” for row or “अनुरोध” for request when they add decoding work for the intended audience. Keep exact English names and identifiers, explain unfamiliar terms without renaming them, and preserve the lesson's reasoning and qualifications. Use the writer's Hinglish language policy for revisions.
 
@@ -30,4 +30,4 @@ Mark analogy-to-concept connection **N/A** for a script without an analogy. Accu
 
 - For a requested rating, give a score for each applicable criterion. Tie every score below 2 to a beat, quoted line or missing cue, describe the likely viewer inference, and propose the smallest useful edit. Point out a specific choice worth keeping.
 - Fix or flag 0s and 1s in accuracy, essential reasoning, or an analogy connection that carries the lesson before polishing adequate sections. A 2 is sufficient when the script meets the teaching goal. Use an aggregate only if useful for the request, and keep material issues visible regardless of the total.
-- Report findings after the distinct review pass. In managed runs the manager sends findings to the writer for revision. Include numeric scores only when a rating or rubric-based review is requested. Keep review material outside the spoken narration.
+- Report findings after the distinct review pass. In managed runs, write the verdict for the exact candidate revision and give findings to the writer. Include numeric scores only when a rating or rubric-based review is requested. Keep review material outside the spoken narration.

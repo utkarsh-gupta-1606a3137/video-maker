@@ -1,6 +1,6 @@
 # One compact analysis file
 
-Deliver one UTF-8 Markdown file, normally `<topic>-narration-analysis.md`; inline is sufficient for a short request. This is a readable handoff, not a renderer contract. Prefer basenames/relative references where sufficient; avoid private installation/model paths. Do not create duplicate scripts, transcripts or per-stage reports.
+Deliver one UTF-8 Markdown file, normally `<topic>-narration-analysis.md`; inline is sufficient for a short request. This is a readable handoff, not a renderer contract. Prefer basenames/relative references where sufficient; avoid private installation/model paths. Keep a single analysis document and refer to the existing script and timestamps. Keep the reviewer and tester reports separate.
 
 ```text
 # Narration analysis — <title>
@@ -11,7 +11,7 @@ Audio: <filename> | SHA-256: <JSON-reported hash>
 Identity: <check result and who checked / JSON-reported only / mismatch>
 Duration: <seconds, JSON-reported unless independently checked>
 Evidence: <ASR estimates; exact/contextual matching; shared limitations>
-Listening: <unavailable / actual checked passages, reviewer and observations>
+Listening: <user playback pending / who listened, checked passages and observations>
 Comparison: <script vs ASR coverage; suspected or confirmed differences>
 Pace (optional): <spoken WPM and duration basis | overall WPM and runtime basis | unavailable evidence>
 Added gaps: <affected span boundaries, measured duration and evidence, when supported>

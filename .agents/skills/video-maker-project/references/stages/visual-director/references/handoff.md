@@ -4,7 +4,7 @@ Use one Markdown handoff with a short source block and the two sections below. L
 
 ## Source block
 
-Identify the viewer title separately from any internal lesson ID. Give the master script revision or identity, narration analysis reference with timing basis, and final audio reference and duration when known. Record material timing or identity limitations. Carry forward supplied audience, video format, budget, assets and other constraints that affect the direction. State any defaults you choose. Report `Direction only`, `Storyboard ready for production`, or `Partial storyboard` with the affected scene IDs and reason. Readiness requires sufficient resolved instructions and the inputs the production author actually needs, including the recording for a timed preview.
+Identify the viewer title separately from any internal lesson ID. Give the master script revision or identity, narration analysis reference with timing basis, and final audio reference and duration when known. Record material timing or identity limitations. Carry forward supplied audience, video format, budget, assets and other constraints that affect the direction. State any defaults you choose. Report `Direction only`, `Storyboard ready for production`, or `Partial storyboard` with the affected scene IDs and reason. Readiness requires sufficient resolved instructions and the inputs the production author actually needs, including the recording for timed production.
 
 ## Pass 1. Visual direction
 
@@ -49,7 +49,7 @@ Describe motion through observable changes. Give direction, target or path where
 
 This excerpt illustrates the timed handoff format. Choose beat content, staging, timing, and outcomes from the current lesson.
 
-Suppose the lesson explains a possible outcome where server work completes and the returning reply is lost. The visual direction uses a fixed client/server view. The proof panels show both parties before completion, then the server done while the client remains waiting. A visible `Possible outcome` label distinguishes this branch from confirmed observations. The comparison must remain legible in one frame.
+Suppose the lesson explains a possible outcome where server work completes and the returning reply is lost. The visual direction uses a fixed client/server view. The written states show both parties before completion, then the server done while the client remains waiting. A visible `Possible outcome` label distinguishes this branch from confirmed observations. The comparison must remain legible in one frame.
 
 | Time and basis | Visible sequence |
 |---|---|

@@ -20,10 +20,4 @@ the viewer needs time to find evidence. Keep the accepted narration track
 continuous and discuss any proposed speech changes with the manager. Avoid
 automatically adding silence at scene boundaries.
 
-**Check separately.** On a representative hard sequence, an independent
-reviewer watches muted, listens audio-only and then watches with sound. With
-the visual callouts off where possible, check that the underlying evidence
-still makes the trigger and result clear. Record awkward gaps, cue conflicts
-or results that disappear too soon at specific times and identify their
-likely owner. The technical testing pass records export and manifest checks
-on its own.
+**Check.** Compare a demanding sequence in the React source and frame plan with the written board. Check its trigger, resulting state, cue, and hold. Use the assigned tester for automated manifest and export checks. Leave actual playback assessment to the user.

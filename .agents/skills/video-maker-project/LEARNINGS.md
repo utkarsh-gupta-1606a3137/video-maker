@@ -23,23 +23,15 @@ follows, the source conditions, and the visible action or comparison each cue
 calls for. For an analogy, check that the familiar actions make sense and that the
 script connects them to the required technical explanation.
 
-Follow the same beat through narration analysis, storyboard review, and the rough
-preview. Use cues from the accepted recording. Check in the muted review that the
-trigger and result are visible. Play the beat with sound to check that the picture
-offers the evidence when the words call for it and holds it long enough to inspect.
-Route unclear reasoning to the writer, suspect speech to targeted listening,
-unclear visual evidence to the director, and an implementation that differs from
-the board to the producer.
+Follow the same beat through narration analysis and written storyboard review. Use the accepted timing evidence. Check that the written scene gives a visible trigger and result at the needed cue. Keep the result in view for the planned reading time. The worker fixes review findings in its own stage.
 
-**Review condition.** Try this on a lesson with a different mechanism. Record
-what the review caught or confirmed before synthesis and in preview. If an actual
-viewer reviews the beat, record what they say happened and why.
+**Review condition.** Use a lesson with a different mechanism. Record what script and storyboard review found. Record the user’s playback feedback if available.
 
 
 ## Preserve flow while slowing a difficult explanation
 
 **Status and scope.** Trial for narrated technical lessons. Use speech rate as a
-calibration aid and judge it on a representative passage at ordinary playback.
+calibration aid. The user judges actual delivery during playback.
 
 **Evidence.** The BE-201 viewer found the earlier transfers difficult to trace.
 The rebuilt request path was clearer. The viewer reported that adding silence
@@ -48,13 +40,6 @@ averaged about 143 WPM including natural within-passage pauses. It contained
 58.2 seconds of scheduled end holds and 6.8 seconds of added lead-ins, yielding
 about 111 WPM overall.
 
-**Try.** Keep the recording's natural phrasing and omit scheduled gaps by
-default. Listen to dense passages and adjust delivery if needed. When a result needs more visual time,
-keep it in view under the next related line or simplify what competes for
-attention. Record source of the problem before changing global speed.
+**Try.** Keep natural phrasing and omit scheduled gaps by default. Use text and timestamps to locate dense passages or added gaps. When a result needs more time, keep it visible under the next related line or simplify the layout. Identify the issue before changing the overall speed.
 
-**Review condition.** Send the same difficult passage through independent
-script, speech, board and preview reviews. Run muted, audio-only and combined
-preview passes separately from authoring and technical tests. Record the
-observed cue or join and what the viewer could infer. Apply the
-[team review contract](references/team-review.md).
+**Review condition.** Check the same difficult passage in script, narration, and written storyboard review. Record which text, gap, or cue needs attention. Leave playback assessment to the user. Follow the [team review contract](references/team-review.md).

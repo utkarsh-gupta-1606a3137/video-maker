@@ -78,6 +78,4 @@ a targeted silent hold only for a specific viewer task that needs it.
 
 **Review condition.** In the separate script review pass, read a representative
 demanding passage aloud at the planned delivery rate. Identify the exact line or
-cue causing any difficulty. Use the recorded sample to assess delivery and
-inserted gaps once audio exists. A script estimate alone leaves playback quality
-unchecked.
+cue causing any difficulty. In a managed run, use the script and cue evidence. Leave actual delivery and inserted-gap assessment to the user during playback.

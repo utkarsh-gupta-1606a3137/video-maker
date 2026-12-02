@@ -1,6 +1,6 @@
 # Video Maker agent instructions
 
-Read [README.md](README.md) for setup commands and configuration. For video production, read the [project skill](.agents/skills/video-maker-project/SKILL.md) and its linked stage instructions. The main thread coordinates production through the [team, review, and testing contract](.agents/skills/video-maker-project/references/team-review.md). If your agent does not load project skills automatically, read those files directly.
+Read [README.md](README.md) for setup commands and configuration. For video production, read the [project skill](.agents/skills/video-maker-project/SKILL.md) and its linked stage instructions. The main thread starts specialist workers. The authors start their own independent reviewers where required by the [team, review, and testing contract](.agents/skills/video-maker-project/references/team-review.md). If your agent does not load project skills automatically, read those files directly.
 
 ## Check the execution host
 
