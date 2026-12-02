@@ -1,6 +1,6 @@
 # Video Maker
 
-Video Maker uses Codex to make narrated videos from source material that you supply. The project skill makes a script and a storyboard. It uses Vaani to make the narration and Remotion to make the MP4. For each complete video, the video folder contains a run record and an editable Remotion project.
+Video Maker uses Codex to make narrated videos from source material that you supply. The project skill makes a script and a storyboard. It uses Vaani to make the narration and Remotion to make the MP4. Choose a shared Remotion app for new runs, or keep each editable project in its video folder.
 
 ## Requirements
 
@@ -44,7 +44,8 @@ The main chat starts the specialist workers. Each author starts an independent r
 By default, Video Maker creates one folder for each video in `videos/YYYY-MM-DD-title/`. The video folder contains the source material, script, audio, storyboard, and `run-state.json`.
 
 - Find the final MP4 in `exports/`.
-- Find the editable project in `remotion-project/`.
+- For a shared app, find the app path and composition ID in `remotion.json`.
+- For a standalone run, find the editable project in `remotion-project/`.
 - To continue work on a video, give Codex the path to its video folder.
 - To save a new video in a different folder, include the new path in your prompt.
 
@@ -65,12 +66,21 @@ You can use an absolute path, a path relative to the project folder, or a path t
 | `vaani_dir` | `null` | To use an existing Vaani installation, set the path to its folder. For example, use `~/Projects/vaani`. The installation must support word timestamps. |
 | `whisper_model_dir` | `null` | To use an existing MLX Whisper model with the project-managed Vaani installation, set the path to the model folder. With the default value, setup downloads the specified model from Hugging Face. |
 | `whisper_language` | `auto` | If automatic language recognition gives incorrect results, set a language code such as `en` or `hi`. This setting applies to the project-managed Vaani installation. |
+| `remotion_dir` | `null` | To use a shared Remotion app for new runs, set the path to its folder. For example, use `~/Projects/Remotion`. |
 | `browser_executable` | `null` | If the Remotion browser download is unavailable, set the path to a local Chromium-compatible executable. |
 
 The bundled skill's [workflow memory](.agents/skills/video-maker-project/MEMORY.md)
 defines shared teaching and production preferences. Your channel profile can set
 different preferences for your channel. Each guide also has a `LEARNINGS.md`
 for practices under trial and a `MEMORY.md` for approved choices specific to that role.
+
+### Use a shared Remotion app
+
+1. Set `remotion_dir` to the shared app folder in `config.local.json`.
+2. Run `./setup` from the Video Maker project root.
+3. Run `./setup doctor` to check the app and the render tools.
+
+Video Maker adds one editable composition per new run. It keeps the run record, production manifest and MP4 in the video folder. To create or recover a composition for a run manually, use `./setup composition /path/to/run`. Read the app's `AGENTS.md` for its catalog and Remotion skills. Use the saved app and composition to continue a shared run. Use the original project to continue a standalone run.
 
 ### Use an existing Vaani installation
 

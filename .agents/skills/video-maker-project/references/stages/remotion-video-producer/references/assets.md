@@ -14,6 +14,17 @@ Start with the approved local files and recipes in the handoff. Draw directly wh
 
 A style frame establishes what a shot should look like. Use it directly on screen when it is approved for that use, suited to the framing and goes through the required motion intact. When the storyboard needs independent movement, refer to its editable parts, reconstruct them from the specified design, or obtain the appropriate layers. Keep editable source for constructed artwork and package media files locally so preview and rendering use the same inputs.
 
+## Media in a shared app
+
+1. Search the catalog from the app root. For example, run `npm run resources:find -- --type audio calm keys`.
+2. Open the `resource.json` records for the relevant results. Check the description, rights, file hash and source segments. Open the actual file or a short preview when a material detail about the action, sound, crop or timing is still open.
+3. Prepare the selected media for the render. Use `public/videos/<composition-id>/` for narration and other media for one video. Use `public/library/<resource-id>/<revision>/` for reused media.
+4. Record the resource ID, SHA-256 digest and source time range when applicable. See the [production manifest fields](preflight.md#shared-app-fields).
+
+For new reusable media, follow the app's intake instructions. Keep its original and `resource.json` under `resources/library/`. Rebuild the catalog with `npm run resources:index` after the records change.
+
+Keep each video independent. It can import shared components from `src/library/`. Keep lesson-specific code and style with its own composition.
+
 ## Forest example
 
 For a flat illustrated forest, build a far canopy, trunks in the middle, and leaves at the front as separate SVG groups. If the board calls for sideways camera motion, move the front group farther than the middle group and the canopy least. Reuse the approved palette and silhouettes. An animal the board says to move behind a trunk goes on its own layer between the relevant groups. Provide room at the edges for the full camera path and inspect the composition at its extremes.

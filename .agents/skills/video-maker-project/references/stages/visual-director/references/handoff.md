@@ -28,6 +28,8 @@ Identify the viewer title separately from any internal lesson ID. Give the maste
 
 List shared elements once. Give each its stable name/ID, what it represents, required appearance or states, and an identified asset or sufficiently concrete construction notes. Reuse approved assets if available. Define reusable treatments with enough detail to reproduce them, including durations or rules when timing affects the result.
 
+For a shared Remotion app, use the app's resource search before requesting new media. Read each shortlisted `resource.json` and check the item or selected excerpt when the record leaves a material question. Identify the selected resource ID, file hash and source time range when applicable. Record what needs custom work so the producer can resolve the assets during preflight. See [shared app asset preparation](../../remotion-video-producer/references/assets.md#media-in-a-shared-app).
+
 Use the following structure for each scene. Collapse fields that are already resolved by a shared rule or can be stated together.
 
 ```text

@@ -18,7 +18,7 @@ Check the operating system, version, and CPU architecture in the shell where the
 1. Check the requirements in the README. Make sure the shell can run Git, Node.js, npm, and `python3`.
 2. To use an existing Vaani installation, set `vaani_dir` in `config.local.json`. The folder must contain a working Vaani CLI with word timestamps. The installer checks that installation and uses its existing Whisper settings.
 3. Run `./setup` from the repository root. With the default configuration, it fetches the revision in `dependencies/vaani.json` into `.runtime/vaani/`. An initial installation can require network access for dependencies, models, and Chromium.
-4. Run `./setup doctor`. Use the Vaani, browser, FFprobe, and video library paths that it shows.
+4. Run `./setup doctor`. Use the Vaani, browser, FFprobe, and video library paths that it shows. For a shared Remotion app, use the reported app path and the [shared app procedure](.agents/skills/video-maker-project/references/run.md#shared-app).
 
 Keep machine-specific paths in `config.local.json`. Use the README procedures if the shell blocks Metal access or the render browser. A successful `doctor` check confirms setup. Use a short narration or render to verify those operations when required.
 

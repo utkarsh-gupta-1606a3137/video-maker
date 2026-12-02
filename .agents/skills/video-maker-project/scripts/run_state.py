@@ -8,8 +8,13 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
+
+from shared_remotion import (
+    APP_RUNTIME_FILES, BINDING, MANIFEST, REGISTER_COMMAND, app_media, app_path, load_binding, shared_sources,
+)
 
 
 STATE = "run-state.json"
@@ -68,6 +73,92 @@ def raise_error(error):
     raise error
 
 
+def describe_registration(app, identifier):
+    try:
+        result = subprocess.run(
+            ["node", REGISTER_COMMAND, "--describe", identifier], cwd=app,
+            capture_output=True, text=True, timeout=15,
+        )
+    except subprocess.TimeoutExpired as error:
+        raise ValueError(f"Shared Remotion registration lookup timed out: {identifier}") from error
+    if result.returncode:
+        message = result.stderr.strip() or f"exit status {result.returncode}"
+        raise ValueError(f"Cannot find shared Remotion registration for {identifier}: {message}")
+    description = json.loads(result.stdout)
+    registration = description.get("registration") if isinstance(description, dict) else None
+    if not isinstance(registration, str) or not registration.strip():
+        raise ValueError(f"Invalid shared Remotion registration for {identifier}")
+    return registration
+
+
+def digest_required_file(path):
+    if not path.is_file():
+        raise ValueError(f"Shared Remotion input is missing: {path}")
+    return digest_file(path)
+
+
+def manifest_input_digest(path, entry):
+    expected = entry.get("sha256")
+    if not isinstance(expected, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", expected):
+        raise ValueError(f"Shared Remotion input needs a SHA-256 digest: {path}")
+    digest = digest_required_file(path)
+    if digest != expected.lower():
+        raise ValueError(f"Shared Remotion input SHA-256 mismatch: {path}")
+    return digest
+
+
+def fingerprint_shared_project(run_dir, binding_path):
+    app, identifier = load_binding(run_dir)
+    manifest_path = run_dir / MANIFEST
+    if not manifest_path.is_file() or manifest_path.is_symlink():
+        raise ValueError(f"A shared Remotion run needs a run-local {MANIFEST}")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if not isinstance(manifest, dict):
+        raise ValueError("production manifest must be a JSON object")
+    source = app_path(app, f"src/videos/{identifier}", "src/videos")
+    if not source.is_dir():
+        raise ValueError(f"Shared Remotion source is missing: {source}")
+    inputs = {
+        name: digest_required_file(app_path(app, name, name))
+        for name in APP_RUNTIME_FILES
+    }
+    inputs[source.relative_to(app).as_posix()] = digest_tree(source, project=False)
+    for path in shared_sources(app, manifest):
+        name = path.relative_to(app).as_posix()
+        inputs[name] = digest_tree(path, project=False) if path.is_dir() else digest_required_file(path)
+
+    narration = manifest.get("narration")
+    storyboard = manifest.get("storyboard")
+    assets = manifest.get("assets")
+    if not isinstance(narration, dict) or narration.get("root") != "app":
+        raise ValueError("Shared Remotion narration must declare root app")
+    if not isinstance(storyboard, dict) or storyboard.get("root", "run") != "run":
+        raise ValueError("Shared Remotion storyboard must use the run root")
+    if not isinstance(assets, list) or any(not isinstance(asset, dict) for asset in assets):
+        raise ValueError("Shared Remotion assets must be an array of objects")
+    audio = app_media(app, identifier, narration.get("path"), narration=True)
+    inputs[audio.relative_to(app).as_posix()] = manifest_input_digest(audio, narration)
+    run_inputs = {}
+    for entry in [storyboard, *assets]:
+        root = entry.get("root", "run")
+        if root == "app":
+            path = app_media(app, identifier, entry.get("path"))
+            inputs[path.relative_to(app).as_posix()] = manifest_input_digest(path, entry)
+        elif root == "run":
+            path = app_path(run_dir, entry.get("path"), ".")
+            run_inputs[path.relative_to(run_dir).as_posix()] = manifest_input_digest(path, entry)
+        else:
+            raise ValueError(f"Unknown shared production input root: {root!r}")
+
+    identity = {
+        "binding": digest_file(binding_path),
+        "registration": describe_registration(app, identifier),
+        "inputs": inputs,
+        "run_inputs": run_inputs,
+    }
+    return hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+
+
 def fingerprint(run_dir, role, given_path):
     path = Path(os.path.abspath(run_dir / given_path))
     if (
@@ -77,9 +168,12 @@ def fingerprint(run_dir, role, given_path):
     ):
         raise ValueError(f"{role} must point to a non-symlink artifact inside the run")
     if role == "project":
-        if not (path / "package.json").is_file():
+        if path == run_dir / BINDING:
+            digest = fingerprint_shared_project(run_dir, path)
+        elif (path / "package.json").is_file():
+            digest = digest_tree(path, project=True)
+        else:
             raise ValueError("project must be a directory containing package.json")
-        digest = digest_tree(path, project=True)
     elif role.startswith("asset-") and path.is_dir():
         digest = digest_tree(path, project=False)
     elif path.is_file() and path.stat().st_size:
@@ -126,6 +220,8 @@ def inspect_run(run_dir, state):
                     reason = f"output changed: {role}"
                     break
         result = {"artifacts": record["artifacts"], "note": record["note"]}
+        if "remotion" in record:
+            result["remotion"] = record["remotion"]
         if reason is None:
             available.update(record["artifacts"])
             result["status"] = "accepted"
@@ -158,11 +254,30 @@ def accept(run_dir, state, stage, specifications, note):
         verify_narration(run_dir, artifacts)
     if stage == "production":
         verify_production(run_dir, artifacts, available)
-    state["accepted"][stage] = {
+    accepted = {
         "inputs": upstream(stage, available),
         "artifacts": artifacts,
         "note": note,
     }
+    if stage == "production" and artifacts["project"]["path"] == BINDING:
+        app, identifier = load_binding(run_dir)
+        accepted["remotion"] = {
+            "app_dir": str(app),
+            "composition_id": identifier,
+            "editable_source": f"src/videos/{identifier}",
+            "lockfile_sha256": digest_file(app / "package-lock.json"),
+        }
+        try:
+            revision = subprocess.run(
+                ["git", "-C", str(app), "rev-parse", "--verify", "HEAD"],
+                capture_output=True, text=True, timeout=5,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+        else:
+            if revision.returncode == 0:
+                accepted["remotion"]["app_revision"] = revision.stdout.strip()
+    state["accepted"][stage] = accepted
 
 
 def verify_narration(run_dir, artifacts):
@@ -177,7 +292,10 @@ def verify_narration(run_dir, artifacts):
 def verify_production(run_dir, artifacts, available):
     manifest = Path(artifacts["manifest"]["path"])
     project = Path(artifacts["project"]["path"])
-    if manifest != project / "production.json":
+    if project == Path(BINDING):
+        if manifest != Path(MANIFEST):
+            raise ValueError(f"manifest must be the shared run's {MANIFEST}")
+    elif manifest != project / MANIFEST:
         raise ValueError("manifest must be the editable project's production.json")
     content = json.loads((run_dir / manifest).read_text())
     if not isinstance(content, dict):

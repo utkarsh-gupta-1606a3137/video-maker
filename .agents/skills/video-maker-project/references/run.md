@@ -57,7 +57,7 @@ Use the explicitly requested channel profile first, then the file named by `chan
 | `narration` | The Narration Producer uses the accepted speech settings, generates the WAV and word timestamps, and reports any engineered gaps. The narration reviewer checks wording, timestamp-derived pace, and gap reports. Record audible delivery as a user playback question. The technical tester checks the recording identity, warnings, and usable timestamp coverage. | `audio`, `timestamps` |
 | `analysis` | The Narration Analyzer maps script spans to the accepted recording, identifies ambiguous cues, and reports pacing evidence. Its reviewer checks material mappings and uncertainty. Route technical timing validation to the test role. | `analysis` |
 | `board` | Review the written storyboard for visible objects, exact screen text, setup, action, result, continuity and cue timing. Resolve creative questions before production. | `board`, plus separately required source assets |
-| `production` | Build the approved storyboard in Remotion. The producer compares React source and the frame plan with the board. The tester runs automated preflight and export checks. Give the export to the user for playback. | `project` (editable directory), `manifest` (its `production.json`), `mp4` |
+| `production` | Build the approved storyboard in Remotion. The producer compares React source and the frame plan with the board. The tester runs automated preflight and export checks. Give the export to the user for playback. | `project`, `manifest` and `mp4` as specified under [Remotion mode and commands](#remotion-mode-and-commands). |
 
 ## Local tools
 
@@ -76,7 +76,35 @@ If the Vaani worker reports that Metal is unavailable in the sandbox, use a scop
 
 If recognition comes back in the wrong language or largely unrelated to the speech, keep the recording and inspect Vaani's effective Whisper language and the sidecar warnings. A successful process and matching audio hash can still accompany unusable timing. Recover timing with a compatible local configuration or leave the affected timing unresolved. Preserve the authored lesson language and keep any draft dependent on those times marked as such.
 
-For a new editable project, run `./setup scaffold <run-dir>` from the project root. This copies the pinned starter to `remotion-project/`. Keep a user-supplied project when one is designated. Use the resolved browser path with the Remotion CLI and the resolved FFprobe path with the [production validator](../scripts/check_production.py). Open Studio for the user only when the user requests a preview. Export from the editable project.
+## Remotion mode and commands
+
+For a new run, use the app in `remotion_dir` when configured. If the user supplies a project, use that project and its supported run mode. When resuming, use the app and composition ID recorded in `remotion.json` or the accepted standalone project. Use the browser and FFprobe for that app or project. Open Studio for the user when the user requests a preview.
+
+### Shared app
+
+Run `./setup composition "<run-dir>"` from the Video Maker project root. It prints the editable composition path and writes `remotion.json` in the run folder. Give the skills the app's `AGENTS.md` and the relevant paths under `.agents/skills/` because the app is a separate project. Use the app's resource search command and the [asset instructions](stages/remotion-video-producer/references/assets.md) before selecting media.
+
+Write the production manifest in the run folder. Keep the source and selected shared dependencies in the app. Copy the required media into the app's `public/` paths and verify each copy against the recorded hash. Use the saved composition ID in all Remotion commands.
+
+```bash
+# From the Remotion app root
+npm run studio
+npm run render -- "<composition-id>" "<run-dir>/exports/<video>.mp4" --browser-executable "<browser>"
+
+# From the Video Maker project root
+python3 "<skill>/scripts/check_production.py" "<run-dir>/production.json" --shared --ffprobe "<ffprobe>"
+python3 "<skill>/scripts/check_production.py" "<run-dir>/production.json" --shared --ffprobe "<ffprobe>" --check-export "exports/<video>.mp4"
+```
+
+Run the first validator command before building. Use a new output path for a new revision unless the user requests replacement. After the export check, use the following artifact arguments when accepting production.
+
+```bash
+--artifact project=remotion.json --artifact manifest=production.json --artifact mp4=exports/<video>.mp4
+```
+
+### Standalone project
+
+For a new standalone project, run `./setup scaffold "<run-dir>"` from the project root. This copies the pinned starter to `remotion-project/`. Export from the editable project. Use the [production validator](../scripts/check_production.py) for standalone preflight and export checks.
 
 ```bash
 npm run render -- Video "out/<video>.mp4" --browser-executable "<browser>"
@@ -89,6 +117,8 @@ python3 "<skill>/scripts/check_production.py" production.json --ffprobe "<ffprob
 ```
 
 Use the real composition ID if it differs from the starter's `Video`. If the render browser reports a macOS Mach port permission error, retry the scoped render command with local execution approval when available. The validator checks an MP4 inside the Remotion project. After it passes, place the validated file in the run's `exports/` folder and accept that copy. Preserve earlier exports when delivering a new revision unless the user requests replacement.
+
+Accept the standalone editable directory as `project` and its `production.json` as `manifest`.
 
 ## Changes after acceptance
 

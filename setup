@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Set up the local Video Maker project and its per-video folders."""
+"""Set up the local Video Maker project and its video runs."""
 
 import argparse
 from datetime import date
@@ -21,9 +21,9 @@ SKILL = ROOT / ".agents/skills/video-maker-project"
 TEMPLATE = SKILL / "assets/remotion"
 RUNTIME = ROOT / ".runtime"
 REMOTION = RUNTIME / "remotion"
-REMOTION_CLI = REMOTION / "node_modules/.bin/remotion"
-FFPROBE = REMOTION / "node_modules/@remotion/compositor-darwin-arm64/ffprobe"
-CHROME = REMOTION / (
+REMOTION_CLI = Path("node_modules/.bin/remotion")
+FFPROBE = Path("node_modules/@remotion/compositor-darwin-arm64/ffprobe")
+CHROME = Path(
     "node_modules/.remotion/chrome-headless-shell/mac-arm64/"
     "chrome-headless-shell-mac-arm64/chrome-headless-shell"
 )
@@ -31,6 +31,9 @@ MANAGED_VAANI = RUNTIME / "vaani"
 DEPENDENCIES = ROOT / "dependencies"
 WHISPER_MODEL = Path("models/whisper-large-v3-turbo")
 WHISPER_CONFIG = Path("config/voices.local.json")
+
+sys.path.insert(0, str(SKILL / "scripts"))
+from shared_remotion import BINDING, REGISTER_COMMAND, check_app, composition_id, load_binding
 
 
 def load_json(path):
@@ -48,7 +51,7 @@ def config():
         raise ValueError("config.local.json must be an object with keys from config.example.json")
     merged = {**defaults, **overrides}
     for key, value in merged.items():
-        if value is None and key in {"vaani_dir", "whisper_model_dir", "browser_executable"}:
+        if value is None and key in {"vaani_dir", "remotion_dir", "whisper_model_dir", "browser_executable"}:
             continue
         if not isinstance(value, str) or not value.strip():
             raise ValueError(f"Set {key} to a non-empty string in config.local.json")
@@ -176,9 +179,19 @@ def npm_install(project, offline=False):
     run("npm", "ci", mode, "--cache", RUNTIME / "npm", "--no-audit", "--no-fund", cwd=project)
 
 
+def remotion_dir(settings):
+    return local_path(settings["remotion_dir"]) if settings["remotion_dir"] else REMOTION
+
+
 def browser_path(settings):
     executable = settings["browser_executable"]
-    return local_path(executable) if executable else CHROME
+    if executable:
+        return local_path(executable)
+    browser = remotion_dir(settings) / CHROME
+    standalone_browser = REMOTION / CHROME
+    if not browser.is_file() and standalone_browser.is_file():
+        return standalone_browser
+    return browser
 
 
 def whisper_runtime_ready(vaani):
@@ -231,16 +244,27 @@ def doctor(settings):
     library = local_path(settings["library_dir"])
     if not library.is_dir() or not os.access(library, os.W_OK):
         problems.append(f"Video library is missing or not writable: {library}")
-    for label, executable in (
-        ("Remotion", REMOTION_CLI), ("FFprobe", FFPROBE), ("Render browser", browser_path(settings)),
-    ):
+    project = remotion_dir(settings)
+    if settings["remotion_dir"]:
+        try:
+            check_app(project)
+        except ValueError as error:
+            problems.append(str(error))
+    executables = (
+        ("Remotion", project / REMOTION_CLI),
+        ("FFprobe", project / FFPROBE),
+        ("Render browser", browser_path(settings)),
+    )
+    for label, executable in executables:
         if not os.access(executable, os.X_OK):
             problems.append(f"{label} executable missing at {executable}")
     print(f"Video library: {library}")
     print(f"Channel profile: {local_path(settings['channel_profile'])}")
     print(f"Vaani: {vaani / 'bin/vaani'}")
-    print(f"FFprobe: {FFPROBE}")
-    print(f"Render browser: {browser_path(settings)}")
+    if settings["remotion_dir"]:
+        print(f"Remotion app: {project}")
+    for label, executable in executables:
+        print(f"{label}: {executable}")
     if problems:
         raise ValueError("Setup incomplete.\n  " + "\n  ".join(problems))
     print("Ready for $video-maker-project in Codex.")
@@ -275,28 +299,33 @@ def install(settings, args):
             if problems:
                 raise ValueError("The configured Vaani must already support word timestamps.\n  " + "\n  ".join(problems))
 
+        project = remotion_dir(settings)
         print("Preparing the pinned Remotion toolchain", flush=True)
-        REMOTION.mkdir(exist_ok=True)
-        packages = ("package.json", "package-lock.json")
-        if not REMOTION_CLI.is_file() or not FFPROBE.is_file() or any(
-            not (REMOTION / name).exists() or (REMOTION / name).read_bytes() != (TEMPLATE / name).read_bytes()
-            for name in packages
-        ):
-            for name in packages:
-                shutil.copy2(TEMPLATE / name, REMOTION / name)
-            npm_install(REMOTION, args.offline)
+        packages_changed = False
+        if settings["remotion_dir"]:
+            check_app(project)
+        else:
+            project.mkdir(exist_ok=True)
+            for name in ("package.json", "package-lock.json"):
+                destination = project / name
+                if not destination.is_file() or destination.read_bytes() != (TEMPLATE / name).read_bytes():
+                    shutil.copy2(TEMPLATE / name, destination)
+                    packages_changed = True
+        cli = project / REMOTION_CLI
+        if packages_changed or not cli.is_file() or not (project / FFPROBE).is_file():
+            npm_install(project, args.offline)
         if settings["browser_executable"] or args.offline:
             if not os.access(browser_path(settings), os.X_OK):
                 raise ValueError("A render browser is missing. Run ./setup online or set browser_executable")
-        else:
-            run(REMOTION_CLI, "browser", "ensure", cwd=REMOTION)
+        elif not settings["remotion_dir"] or not os.access(browser_path(settings), os.X_OK):
+            run(cli, "browser", "ensure", cwd=project)
         doctor(settings)
 
 
 def new_run(settings, args):
     if args.directory:
         directory = args.directory.expanduser().resolve()
-        directory.mkdir(parents=True)
+        directory.mkdir(parents=True, exist_ok=True)
     else:
         if not args.slug or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", args.slug) or len(args.slug) > 80:
             raise ValueError("Use a slug of up to 80 lowercase letters, digits and hyphens")
@@ -322,16 +351,79 @@ def scaffold(args):
     directory = args.run_dir.expanduser().resolve()
     if not (directory / "run-state.json").is_file():
         raise ValueError("Initialize this run with ./setup new before scaffolding Remotion")
-    project = directory / "remotion-project"
-    if project.is_symlink():
-        raise ValueError(f"The Remotion project must live inside the video folder: {project}")
-    if not project.exists():
-        shutil.copytree(TEMPLATE, project)
-    if not (project / "package-lock.json").is_file():
-        raise ValueError(f"Missing package-lock.json in existing Remotion project: {project}")
-    if not (project / "node_modules/.bin/remotion").is_file():
-        npm_install(project, args.offline)
+    with (directory / ".run-state.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if (directory / BINDING).exists() or (directory / BINDING).is_symlink():
+            raise ValueError("This run uses shared Remotion. Use ./setup composition to resume.")
+        project = directory / "remotion-project"
+        if project.is_symlink():
+            raise ValueError(f"The Remotion project must live inside the video folder: {project}")
+        if not project.exists():
+            shutil.copytree(TEMPLATE, project)
+        if not (project / "package-lock.json").is_file():
+            raise ValueError(f"Missing package-lock.json in existing Remotion project: {project}")
+        if not (project / REMOTION_CLI).is_file():
+            npm_install(project, args.offline)
     print(project)
+
+
+def write_binding(path, data, exclusive=False):
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as stream:
+        temporary = Path(stream.name)
+        try:
+            json.dump(data, stream, indent=2)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+            if exclusive:
+                # Publish a complete claim once, even when two different runs start together.
+                os.link(temporary, path)
+            else:
+                temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def reserve_composition(app, directory, identifier):
+    claims = app / ".runtime/video-maker"
+    claims.mkdir(parents=True, exist_ok=True)
+    path = claims / f"{identifier.lower()}.json"
+    owner = {"run_dir": str(directory), "composition_id": identifier}
+    try:
+        write_binding(path, owner, exclusive=True)
+    except FileExistsError:
+        if load_json(path) != owner:
+            raise ValueError(f"Composition {identifier} is assigned to a different run in {app}")
+
+
+def composition(settings, args):
+    directory = args.run_dir.expanduser().resolve()
+    if not (directory / "run-state.json").is_file():
+        raise ValueError("Initialize this run with ./setup new before selecting Remotion")
+    with (directory / ".run-state.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        binding = directory / BINDING
+        bound = binding.exists() or binding.is_symlink()
+        if bound:
+            app, identifier = load_binding(directory)
+            if args.id and args.id != identifier:
+                raise ValueError(f"This run already uses composition {identifier}")
+        else:
+            legacy = directory / "remotion-project"
+            if legacy.exists() or legacy.is_symlink():
+                raise ValueError("This run already has a standalone Remotion project. Use a new run for the shared app.")
+            if not settings["remotion_dir"]:
+                raise ValueError("Set remotion_dir in config.local.json to use the shared app")
+            app = check_app(remotion_dir(settings))
+            identifier = composition_id(args.id or directory.name)
+        reserve_composition(app, directory, identifier)
+        if not bound:
+            write_binding(binding, {"schema_version": 1, "app_dir": str(app), "composition_id": identifier})
+        run("node", REGISTER_COMMAND, identifier, cwd=app, quiet=True)
+        source = app / "src/videos" / identifier
+        if not source.is_dir():
+            raise ValueError(f"Shared Remotion registration did not create {source}")
+    print(source)
 
 
 def main():
@@ -348,6 +440,9 @@ def main():
     starter = commands.add_parser("scaffold", help="create a run's editable Remotion project from the starter")
     starter.add_argument("run_dir", type=Path)
     starter.add_argument("--offline", action="store_true")
+    shared = commands.add_parser("composition", help="create or find a run's composition in the shared app")
+    shared.add_argument("run_dir", type=Path)
+    shared.add_argument("--id", help="composition ID for a new binding")
     args = parser.parse_args(sys.argv[1:] or ["install"])
 
     try:
@@ -362,6 +457,8 @@ def main():
             new_run(settings, args)
         elif args.command == "scaffold":
             scaffold(args)
+        elif args.command == "composition":
+            composition(settings, args)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print(f"Video Maker: {error}", file=sys.stderr)
         return 1

@@ -1,0 +1,211 @@
+import contextlib
+import io
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+import wave
+
+
+SCRIPTS = Path(__file__).resolve().parents[1]
+ROOT = SCRIPTS.parents[3]
+sys.path.insert(0, str(SCRIPTS))
+
+from check_production import CheckError, check_production
+from run_state import OUTPUTS, accept, digest_file, inspect_run
+from shared_remotion import APP_RUNTIME_FILES, BINDING, REGISTER_COMMAND
+
+
+REGISTER = """
+import fs from "node:fs";
+const [flag, requested] = process.argv.slice(2);
+const id = requested ?? flag;
+if (flag === "--describe") {
+  const registry = JSON.parse(fs.readFileSync("src/Root.tsx", "utf8"));
+  console.log(JSON.stringify({registration: registry[id]}));
+} else {
+  fs.mkdirSync(`src/videos/${id}`, {recursive: true});
+}
+"""
+
+
+def put(root, name, content):
+    path = root / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+    return path
+
+
+def put_json(root, name, value):
+    return put(root, name, json.dumps(value))
+
+
+def make_app(app):
+    for name in APP_RUNTIME_FILES:
+        put(app, name, name)
+    put(app, REGISTER_COMMAND, REGISTER)
+    put_json(app, "src/Root.tsx", {"Alpha": "Alpha-0", "Beta": "Beta-0"})
+    put(app, "src/library/common.jsx", "export const shared = true;")
+    for identifier in ("Alpha", "Beta"):
+        put(app, f"src/videos/{identifier}/Video.jsx", f"export const id = '{identifier}';")
+    return app
+
+
+def write_wav(root, name):
+    path = root / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(path), "wb") as audio:
+        audio.setparams((1, 2, 8000, 160, "NONE", ""))
+        audio.writeframes(bytes(320))
+    return path
+
+
+def entry(root, path):
+    return {"path": path.relative_to(root).as_posix(), "sha256": digest_file(path)}
+
+
+def upstream(run):
+    state = {"schema_version": 1, "accepted": {}}
+    for stage, roles in OUTPUTS.items():
+        if stage == "production":
+            break
+        fields = []
+        for role in roles:
+            name = f"{role}.txt"
+            if role == "audio":
+                name = write_wav(run, "audio.wav").name
+            elif role == "timestamps":
+                name = put_json(run, "timestamps.json", {
+                    "schema_version": "vaani-word-timestamps/1",
+                    "audio": {"sha256": digest_file(run / "audio.wav")},
+                }).name
+            else:
+                put(run, name, role)
+            fields.append(f"{role}={name}")
+        accept(run, state, stage, fields, "test")
+    return state
+
+
+def plan(run, narration):
+    return {
+        "blockers": [],
+        "storyboard": entry(run, run / "board.txt"),
+        "narration": {**narration, "start_frame": 0},
+        "video": {"width": 640, "height": 360, "fps": 30, "frames": 1},
+        "assets": [],
+        "scenes": [{"id": "intro", "start": 0, "end": 1, "assets": [], "events": []}],
+    }
+
+
+class SharedRemotionTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.base = Path(directory.name).resolve()
+        self.app = make_app(self.base / "Remotion")
+
+    def shared_run(self, identifier):
+        run = self.base / identifier
+        state = upstream(run)
+        put_json(run, BINDING, {"schema_version": 1, "app_dir": str(self.app), "composition_id": identifier})
+        narration = write_wav(self.app, f"public/videos/{identifier}/narration.wav")
+        manifest = plan(run, {**entry(self.app, narration), "root": "app"})
+        manifest["shared_inputs"] = ["src/library/common.jsx"]
+        asset = put(run, "example.txt", identifier)
+        manifest["assets"].append({**entry(run, asset), "kind": "recipe", "id": "example"})
+        put_json(run, "production.json", manifest)
+        put(run, "exports/video.mp4", "test-only export identity")
+        accept(run, state, "production", [
+            "project=remotion.json", "manifest=production.json", "mp4=exports/video.mp4",
+        ], "test")
+        return run, state, manifest
+
+    def test_registry_and_render_inputs_are_checked_per_run(self):
+        alpha, alpha_state, _ = self.shared_run("Alpha")
+        beta, beta_state, _ = self.shared_run("Beta")
+
+        def status(run, state):
+            return inspect_run(run, state)[1]["production"]["status"]
+
+        self.assertEqual(status(alpha, alpha_state), "accepted")
+        self.assertEqual(status(beta, beta_state), "accepted")
+        put_json(self.app, "src/Root.tsx", {"Alpha": "Alpha-0", "Beta": "Beta-1"})
+        self.assertEqual(status(alpha, alpha_state), "accepted")
+        self.assertEqual(status(beta, beta_state), "stale")
+        put_json(self.app, "src/Root.tsx", {"Alpha": "Alpha-0", "Beta": "Beta-0"})
+        put(self.app, "src/videos/Beta/Video.jsx", "export const updated = true;")
+        self.assertEqual(status(alpha, alpha_state), "accepted")
+        self.assertEqual(status(beta, beta_state), "stale")
+        put(self.app, "src/library/common.jsx", "export const shared = false;")
+        self.assertEqual(status(alpha, alpha_state), "stale")
+        self.assertEqual(status(beta, beta_state), "stale")
+
+    def test_shared_validator_checks_paths_and_source_ranges(self):
+        run, _, manifest = self.shared_run("Alpha")
+        path = run / "production.json"
+        with contextlib.redirect_stdout(io.StringIO()):
+            check_production(path, "unused", None, shared_mode=True)
+        manifest["assets"][0]["source_range_ms"] = {"start": 80, "end": 50}
+        put_json(run, "production.json", manifest)
+        with self.assertRaisesRegex(CheckError, "must be after start"):
+            check_production(path, "unused", None, shared_mode=True)
+        manifest["assets"][0]["source_range_ms"] = {"start": 10, "end": 20}
+        beta = write_wav(self.app, "public/videos/Beta/narration.wav")
+        manifest["narration"].update(entry(self.app, beta))
+        put_json(run, "production.json", manifest)
+        with self.assertRaisesRegex(ValueError, "public/videos/Alpha"):
+            check_production(path, "unused", None, shared_mode=True)
+
+    def test_standalone_manifest_keeps_existing_acceptance_path(self):
+        run = self.base / "standalone"
+        state = upstream(run)
+        project = run / "remotion-project"
+        put(project, "package.json", "{}")
+        audio = write_wav(project, "public/narration.wav")
+        put(project, "board.txt", "board")
+        manifest = plan(project, entry(project, audio))
+        path = put_json(project, "production.json", manifest)
+        put(run, "exports/video.mp4", "test-only export identity")
+        with contextlib.redirect_stdout(io.StringIO()):
+            check_production(path, "unused", None)
+        accept(run, state, "production", [
+            "project=remotion-project", "manifest=remotion-project/production.json", "mp4=exports/video.mp4",
+        ], "test")
+        self.assertEqual(inspect_run(run, state)[1]["production"]["status"], "accepted")
+
+    def test_setup_preserves_binding_and_rejects_duplicate_owner(self):
+        local = self.base / "video-maker"
+        scripts = local / SCRIPTS.relative_to(ROOT)
+        scripts.mkdir(parents=True)
+        shutil.copy2(SCRIPTS / "shared_remotion.py", scripts)
+        shutil.copy2(ROOT / "setup", local)
+        shutil.copy2(ROOT / "config.example.json", local)
+        put_json(local, "config.local.json", {"remotion_dir": str(self.app)})
+        first = self.base / "first"
+        second = self.base / "second"
+        for run in (first, second):
+            put_json(run, "run-state.json", {"schema_version": 1, "accepted": {}})
+
+        def setup(run, *flags):
+            return subprocess.run(
+                [sys.executable, "-B", str(local / "setup"), "composition", str(run), *flags],
+                text=True, capture_output=True, check=False,
+            )
+
+        self.assertEqual(setup(first, "--id", "Alpha").returncode, 0)
+        put_json(local, "config.local.json", {"remotion_dir": None})
+        resumed = setup(first)
+        self.assertEqual(resumed.returncode, 0, resumed.stderr)
+        self.assertEqual(resumed.stdout.strip(), str(self.app / "src/videos/Alpha"))
+        put_json(local, "config.local.json", {"remotion_dir": str(self.app)})
+        duplicate = setup(second, "--id", "alpha")
+        self.assertNotEqual(duplicate.returncode, 0)
+        self.assertIn("assigned to a different run", duplicate.stderr)
+        self.assertFalse((second / BINDING).exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

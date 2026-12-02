@@ -4,13 +4,13 @@ Use preflight to verify a supplied storyboard can be built with the resources al
 
 1. **Compare the inputs.** Read the written scenes and check their asset references. Confirm the named recording and reported identity. Check that copy, framing, important states, cue decisions, exits and audio treatment are specified. Resolve the appearance and motion of every required element with its file or recipe. List the needed media formats, project dependencies, Remotion CLI, probe, and browser. The technical tester checks media metadata and runtime availability in the actual project environment before the build proceeds.
 2. **Compile the frame plan.** Use the approved scene and action schedule. Resolve relative anchors to global times before converting to integer frames. Round each shared boundary once. Treat ranges as `[start, end)`, with the final frame count large enough to cover the single, unaltered narration and approved ending. An instant change occupies at least one frame. Enter explicit hold or transition coverage for the full timeline. Overlapping actions can share a range. A persistent action crossing a scene boundary can keep one continuous implementation, with its coverage noted in each owning scene.
-3. **Lock inputs in `production.json`.** Write it beside the project’s package manifest. Include every required scene, event and asset, even if reused. Copy or reference local inputs within the project and record their SHA-256 digests. Compare the fresh plan to the complete storyboard once to catch omissions. Keep only unresolved production decisions in `blockers`, phrased as short notes for their owner. A resolved, wider timing anchor can support a planned action without claiming a more precise ASR boundary.
+3. **Lock inputs in `production.json`.** Put it in the run folder for a shared app or beside the package manifest for a standalone project. Include every required scene, event and asset, even if reused. Record the SHA-256 digest for each input file. Compare the plan to the complete storyboard once to catch omissions. Keep only unresolved production decisions in `blockers`, phrased as short notes for their owner. A resolved, wider timing anchor can support a planned action without claiming a more precise ASR boundary.
 
 ## Plan fields
 
 | Field | Contents |
 |---|---|
-| `storyboard` | `path` relative to the project and `sha256` for the chosen board. |
+| `storyboard` | The chosen board's `path` and `sha256`. The path is relative to the run folder for a shared app or the project for a standalone run. |
 | `narration` | `path`, `sha256` and integer `start_frame` for the full recording. |
 | `video` | `width`, `height`, `fps` and total integer `frames` for the requested composition. |
 | `assets` | List of records with stable `id`, `kind` (`file` or `recipe`), `path` and `sha256`. A recipe points to precise local build instructions. A director’s style reference that matters to implementation is also a tracked file. |
@@ -19,9 +19,15 @@ Use preflight to verify a supplied storyboard can be built with the resources al
 
 Keep the source board as the visual authority. Load the resolved frame data into the project or implement directly from it and check that the code uses the same boundaries. Use the locked project media for preview and export.
 
+## Shared app fields
+
+- Use paths relative to the run folder for the storyboard and other run inputs. For narration and staged media from the app, use `root: "app"` and a path under `public/videos/<composition-id>/` or `public/library/`. Use the narration path from the current composition. The `sha256` value identifies the bytes at the declared path.
+- Give selected catalog assets their `resource_id`. Add `source_sha256` when the staged file differs from the original. Add `source_range_ms` with integer `start` and `end` values when only part of a video or sound is used. Use milliseconds from the start of the original file. Include the start and exclude the end.
+- List the shared code used by the composition in `shared_inputs`. Use paths under the app's `src/library/`. Use the most specific imported files or directories so unrelated edits do not affect an accepted run.
+
 ## Run the gates
 
-In a managed run, the technical testing subagent runs this pass after the producer hands off the locked plan. In standalone work, run it separately from planning and building. From the project directory, call the validator from the skill’s `scripts` directory. Supply the actual path to the script. Add `--ffprobe /path/to/ffprobe` when a local probe is outside `PATH` and is needed for compressed audio or export checks.
+In a managed run, the technical testing subagent runs this pass after the producer hands off the locked plan. For a shared app, use the [shared validation commands](../../../run.md#shared-app). For a standalone project, call the validator below from the project directory. Supply the actual path to the script. Add `--ffprobe /path/to/ffprobe` when a local probe is outside `PATH` and is needed for compressed audio or export checks.
 
 ```sh
 python3 /path/to/check_production.py production.json

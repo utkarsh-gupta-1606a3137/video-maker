@@ -18,8 +18,8 @@ At the start, read [LEARNINGS.md](LEARNINGS.md) for applicable lessons to try an
 
 ## Build the approved storyboard
 
-- Work in the user’s designated Remotion project or use the [bundled Remotion starter](../../run.md#local-tools). Follow the installed Remotion guidance or official documentation if you need a specialized technique. Keep dependencies compatible and pinned in the project lockfile. Use the requested dimensions and frame rate or state reasonable technical defaults where the handoff leaves them open.
-- Place media in the project’s `public/` directory and load it through `staticFile()` with the appropriate Remotion components. Keep the original narration as one continuous track at its planned offset and speed. Include other audio only when the handoff calls for it. Build meaningful layers and scenes as named editable units. Keep the same visual identity when elements carry through a cut, comparison, or state change.
+- Use the [Remotion mode and commands](../../run.md#remotion-mode-and-commands) for this run. In a shared app, edit the recorded composition, read the app's `AGENTS.md` and use the relevant Remotion skill. Use the app lockfile. When the handoff leaves dimensions or frame rate open, record the defaults that apply.
+- Place the prepared media in the project’s `public/` directory and load it through `staticFile()`. Use the [shared app paths](references/assets.md#media-in-a-shared-app) for the shared app. Scope CSS selectors and custom properties to the composition. Keep the original narration as one continuous track at its planned offset and speed. Include other audio only when the handoff calls for it. Build meaningful layers and scenes as named editable units. Keep the same visual identity when elements carry through a cut, comparison, or state change.
 - Use the resolved frame schedule as the timing source for scene and event code. Convert to local scene frames only at the scene boundary. Use frame-driven transforms, interpolation and sequences so preview and render show the same state at a given frame. Keep the original storyboard as the authority for visible and audible intent.
 - Create a preview only when the user requests one. Give it to the user for playback.
 - Preserve the master’s accepted English technical terms and identifiers in Hinglish captions and other viewer-facing copy. Apply pronunciation guidance in narration preparation while retaining canonical spellings in captions and code examples.
@@ -34,4 +34,4 @@ At the start, read [LEARNINGS.md](LEARNINGS.md) for applicable lessons to try an
 ## Deliver
 
 - Export after the source and automated preflight checks pass. For a preview-only or build-only request, deliver at the requested stopping point. Use the project’s Remotion renderer and compatible local browser tooling.
-- Give the tester the candidate export and its identity. After the required checks pass, send the manager one handoff with the export, editable project, `production.json`, and test report. Include any open items for user playback.
+- Give the tester the candidate export and its identity. After the required checks pass, send the manager one handoff with the export, editable source path, `production.json`, and test report. Give the app path and composition ID for a shared app. Include any open items for user playback.
