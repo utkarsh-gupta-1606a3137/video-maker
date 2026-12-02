@@ -175,6 +175,42 @@ class SharedRemotionTests(unittest.TestCase):
             "project=remotion-project", "manifest=remotion-project/production.json", "mp4=exports/video.mp4",
         ], "test")
         self.assertEqual(inspect_run(run, state)[1]["production"]["status"], "accepted")
+        state["remotion_mode"] = {"kind": "shared", "app_dir": str(self.app)}
+        with self.assertRaisesRegex(ValueError, "requires shared Remotion"):
+            accept(run, state, "production", [
+                "project=remotion-project", "manifest=remotion-project/production.json",
+                "mp4=exports/video.mp4",
+            ], "test")
+
+    def test_new_external_run_pins_app_and_records_catalog_search(self):
+        local = self.base / "video-maker"
+        scripts = local / SCRIPTS.relative_to(ROOT)
+        scripts.mkdir(parents=True)
+        for name in ("shared_remotion.py", "run_state.py"):
+            shutil.copy2(SCRIPTS / name, scripts)
+        shutil.copy2(ROOT / "setup", local)
+        shutil.copy2(ROOT / "config.example.json", local)
+        put_json(local, "config.local.json", {"remotion_dir": str(self.app)})
+        put(self.app, "scripts/resources.mjs", 'console.log(JSON.stringify({id: "example"}));')
+        run = self.base / "external-run"
+
+        def setup(*args):
+            return subprocess.run([sys.executable, "-B", str(local / "setup"), *map(str, args)],
+                                  check=True, text=True, capture_output=True)
+
+        setup("new", "--directory", run)
+        mode = json.loads((run / "run-state.json").read_text())["remotion_mode"]
+        self.assertEqual(mode, {"kind": "shared", "app_dir": str(self.app)})
+        put_json(local, "config.local.json", {"remotion_dir": None})
+        setup("composition", run, "--id", "Alpha")
+        setup("resources", run, "--type", "image", "macro")
+        self.assertEqual(json.loads((run / "resource-search.jsonl").read_text()),
+                         {"terms": ["macro"], "type": "image", "matches": ["example"]})
+        standalone = self.base / "explicit-standalone"
+        put_json(local, "config.local.json", {"remotion_dir": str(self.app)})
+        setup("new", "--directory", standalone, "--standalone")
+        mode = json.loads((standalone / "run-state.json").read_text())["remotion_mode"]
+        self.assertEqual(mode, {"kind": "standalone"})
 
     def test_setup_preserves_binding_and_rejects_duplicate_owner(self):
         local = self.base / "video-maker"

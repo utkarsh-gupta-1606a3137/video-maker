@@ -249,6 +249,16 @@ def accept(run_dir, state, stage, specifications, note):
     missing = set(OUTPUTS[stage]) - paths.keys()
     if missing:
         raise ValueError(f"{stage} needs outputs: {', '.join(sorted(missing))}")
+    if stage == "production":
+        mode = state.get("remotion_mode", {})
+        project = (run_dir / paths["project"]).absolute()
+        is_shared = project == run_dir / BINDING
+        if mode.get("kind") == "shared" and not is_shared:
+            raise ValueError("This run requires shared Remotion. Accept project=remotion.json.")
+        if mode.get("kind") == "standalone" and is_shared:
+            raise ValueError("This run requires a standalone Remotion project.")
+        if mode.get("app_dir") and load_binding(run_dir)[0] != Path(mode["app_dir"]):
+            raise ValueError("The Remotion binding does not match the app selected at run creation.")
     artifacts = {role: fingerprint(run_dir, role, path) for role, path in paths.items()}
     if stage == "narration":
         verify_narration(run_dir, artifacts)
@@ -336,6 +346,10 @@ def arguments():
     for name in ("init", "status", "accept", "reopen"):
         command = commands.add_parser(name)
         command.add_argument("run_dir", type=Path)
+        if name == "init":
+            mode = command.add_mutually_exclusive_group()
+            mode.add_argument("--shared-app", type=Path)
+            mode.add_argument("--standalone", action="store_true")
         if name in {"accept", "reopen"}:
             command.add_argument("stage", choices=OUTPUTS)
         if name == "accept":
@@ -355,7 +369,12 @@ def main():
         with (run_dir / LOCK).open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             if args.command == "init" and not (run_dir / STATE).exists():
-                save_state(run_dir, {"schema_version": 1, "accepted": {}})
+                initial = {"schema_version": 1, "accepted": {}}
+                if args.shared_app:
+                    initial["remotion_mode"] = {"kind": "shared", "app_dir": str(args.shared_app.resolve())}
+                elif args.standalone:
+                    initial["remotion_mode"] = {"kind": "standalone"}
+                save_state(run_dir, initial)
             state = load_state(run_dir)
             if args.command == "accept":
                 accept(run_dir, state, args.stage, args.artifact, args.note.strip())
@@ -371,7 +390,10 @@ def main():
                 (stage for stage, result in stages.items() if result["status"] != "accepted"),
                 None,
             )
-            print(json.dumps({"stages": stages, "next_stage": next_stage}, indent=2))
+            result = {"stages": stages, "next_stage": next_stage}
+            if "remotion_mode" in state:
+                result["remotion_mode"] = state["remotion_mode"]
+            print(json.dumps(result, indent=2))
     except (OSError, ValueError, TypeError, KeyError) as error:
         print(f"run-state: {error}", file=sys.stderr)
         return 1

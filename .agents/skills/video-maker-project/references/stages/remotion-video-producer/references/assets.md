@@ -16,7 +16,7 @@ A style frame establishes what a shot should look like. Use it directly on scree
 
 ## Media in a shared app
 
-1. Search the catalog from the app root. For example, run `npm run resources:find -- --type audio calm keys`.
+1. Before you fetch external media, run `./setup resources "<run-dir>" --type audio calm keys` from Video Maker. The command records the query and matching resource IDs in the run's `resource-search.jsonl`. Search for relevant candidates for the scene.
 2. Open the `resource.json` records for the relevant results. Check the description, rights, file hash and source segments. Open the actual file or a short preview when a material detail about the action, sound, crop or timing is still open.
 3. Prepare the selected media for the render. Use `public/videos/<composition-id>/` for narration and other media for one video. Use `public/library/<resource-id>/<revision>/` for reused media.
 4. Record the resource ID, SHA-256 digest and source time range when applicable. See the [production manifest fields](preflight.md#shared-app-fields).

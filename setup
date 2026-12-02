@@ -238,18 +238,27 @@ def vaani_problems(vaani, settings):
     return problems
 
 
-def doctor(settings):
+def doctor(settings, run_dir=None):
+    if run_dir and (run_dir / "run-state.json").is_file():
+        mode = load_json(run_dir / "run-state.json").get("remotion_mode", {})
+        if mode:
+            settings = {**settings, "remotion_dir": mode.get("app_dir")}
     vaani = vaani_dir(settings)
     problems = vaani_problems(vaani, settings)
-    library = local_path(settings["library_dir"])
+    library = run_dir.resolve() if run_dir else local_path(settings["library_dir"])
     if not library.is_dir() or not os.access(library, os.W_OK):
-        problems.append(f"Video library is missing or not writable: {library}")
+        label = "Run folder" if run_dir else "Video library"
+        problems.append(f"{label} is missing or not writable: {library}")
     project = remotion_dir(settings)
     if settings["remotion_dir"]:
         try:
             check_app(project)
         except ValueError as error:
             problems.append(str(error))
+        if not all(os.access(path, os.W_OK) for path in (
+            project, project / "src", project / "src/videos", project / "public/videos",
+        )):
+            problems.append(f"Shared Remotion app is not writable here: {project}")
     executables = (
         ("Remotion", project / REMOTION_CLI),
         ("FFprobe", project / FFPROBE),
@@ -323,6 +332,7 @@ def install(settings, args):
 
 
 def new_run(settings, args):
+    app = remotion_dir(settings) if settings["remotion_dir"] and not args.standalone else None
     if args.directory:
         directory = args.directory.expanduser().resolve()
         directory.mkdir(parents=True, exist_ok=True)
@@ -343,7 +353,8 @@ def new_run(settings, args):
     (directory / "exports").mkdir()
     if directory.is_relative_to(ROOT):
         (directory / ".gitignore").write_text("*\n", encoding="utf-8")
-    run(sys.executable, SKILL / "scripts/run_state.py", "init", directory, quiet=True)
+    mode = ["--shared-app", app] if app else ["--standalone"]
+    run(sys.executable, SKILL / "scripts/run_state.py", "init", directory, *mode, quiet=True)
     print(directory)
 
 
@@ -353,6 +364,8 @@ def scaffold(args):
         raise ValueError("Initialize this run with ./setup new before scaffolding Remotion")
     with (directory / ".run-state.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        if load_json(directory / "run-state.json").get("remotion_mode", {}).get("app_dir"):
+            raise ValueError("This run requires shared Remotion. Use ./setup composition.")
         if (directory / BINDING).exists() or (directory / BINDING).is_symlink():
             raise ValueError("This run uses shared Remotion. Use ./setup composition to resume.")
         project = directory / "remotion-project"
@@ -402,19 +415,24 @@ def composition(settings, args):
         raise ValueError("Initialize this run with ./setup new before selecting Remotion")
     with (directory / ".run-state.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        mode = load_json(directory / "run-state.json").get("remotion_mode", {})
+        if mode.get("kind") == "standalone":
+            raise ValueError("This run is set to standalone. Use ./setup scaffold.")
         binding = directory / BINDING
         bound = binding.exists() or binding.is_symlink()
         if bound:
             app, identifier = load_binding(directory)
+            if mode.get("app_dir") and app != Path(mode["app_dir"]):
+                raise ValueError("This run is bound to a different shared Remotion app")
             if args.id and args.id != identifier:
                 raise ValueError(f"This run already uses composition {identifier}")
         else:
             legacy = directory / "remotion-project"
             if legacy.exists() or legacy.is_symlink():
                 raise ValueError("This run already has a standalone Remotion project. Use a new run for the shared app.")
-            if not settings["remotion_dir"]:
+            if not (mode.get("app_dir") or settings["remotion_dir"]):
                 raise ValueError("Set remotion_dir in config.local.json to use the shared app")
-            app = check_app(remotion_dir(settings))
+            app = check_app(Path(mode["app_dir"]) if mode.get("app_dir") else remotion_dir(settings))
             identifier = composition_id(args.id or directory.name)
         reserve_composition(app, directory, identifier)
         if not bound:
@@ -426,23 +444,48 @@ def composition(settings, args):
     print(source)
 
 
+def resources(args):
+    directory = args.run_dir.resolve()
+    app, _ = load_binding(directory)
+    command = ["node", "scripts/resources.mjs", "find", *args.terms]
+    if args.type:
+        command.extend(["--type", args.type])
+    result = subprocess.run(command, cwd=app, capture_output=True, text=True)
+    if result.returncode:
+        raise ValueError(result.stderr.strip() or "Could not search the shared Remotion catalog")
+    matches = [json.loads(line) for line in result.stdout.splitlines() if line]
+    with (directory / ".run-state.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        with (directory / "resource-search.jsonl").open("a", encoding="utf-8") as search:
+            search.write(json.dumps({
+                "terms": args.terms, "type": args.type, "matches": [item["id"] for item in matches],
+            }) + "\n")
+    print(result.stdout, end="")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command")
     installer = commands.add_parser("install", help="install the pinned runtimes and check readiness (default)")
     installer.add_argument("--offline", action="store_true", help="use existing local assets and caches")
     installer.add_argument("--import-vaani", type=Path, help="read verified model files from an existing Vaani folder")
-    commands.add_parser("doctor", help="check installed runtimes and show resolved paths")
+    diagnosis = commands.add_parser("doctor", help="check installed runtimes and show resolved paths")
+    diagnosis.add_argument("--run-dir", type=Path, help="check this run folder instead of the default video library")
     new = commands.add_parser("new", help="create one video folder and initialize its run state")
     destination = new.add_mutually_exclusive_group(required=True)
     destination.add_argument("slug", nargs="?", help="a lowercase slug for the video library")
     destination.add_argument("--directory", type=Path, help="an explicit new video directory")
+    new.add_argument("--standalone", action="store_true", help="use a standalone Remotion project for this run")
     starter = commands.add_parser("scaffold", help="create a run's editable Remotion project from the starter")
     starter.add_argument("run_dir", type=Path)
     starter.add_argument("--offline", action="store_true")
     shared = commands.add_parser("composition", help="create or find a run's composition in the shared app")
     shared.add_argument("run_dir", type=Path)
     shared.add_argument("--id", help="composition ID for a new binding")
+    search = commands.add_parser("resources", help="search the shared media catalog and record the result")
+    search.add_argument("run_dir", type=Path)
+    search.add_argument("terms", nargs="+", help="search terms")
+    search.add_argument("--type", choices=("image", "audio", "video"))
     args = parser.parse_args(sys.argv[1:] or ["install"])
 
     try:
@@ -452,13 +495,15 @@ def main():
         if args.command == "install":
             install(settings, args)
         elif args.command == "doctor":
-            doctor(settings)
+            doctor(settings, args.run_dir)
         elif args.command == "new":
             new_run(settings, args)
         elif args.command == "scaffold":
             scaffold(args)
         elif args.command == "composition":
             composition(settings, args)
+        elif args.command == "resources":
+            resources(args)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print(f"Video Maker: {error}", file=sys.stderr)
         return 1

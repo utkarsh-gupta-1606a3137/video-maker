@@ -76,13 +76,15 @@ If the Vaani worker reports that Metal is unavailable in the sandbox, use a scop
 
 If recognition comes back in the wrong language or largely unrelated to the speech, keep the recording and inspect Vaani's effective Whisper language and the sidecar warnings. A successful process and matching audio hash can still accompany unusable timing. Recover timing with a compatible local configuration or leave the affected timing unresolved. Preserve the authored lesson language and keep any draft dependent on those times marked as such.
 
+For short videos, check important spoken terms in a short take and use the result to choose pronunciation guidance. Treat ASR spellings as estimates. Check cadence on the selected take. When there is time after the last line, show a specific detail the viewer can inspect or use a shorter hold if the required duration allows it. If you change the audio timing, derive cues from the final audio and record how you measured or adjusted them.
+
 ## Remotion mode and commands
 
-For a new run, use the app in `remotion_dir` when configured. If the user supplies a project, use that project and its supported run mode. When resuming, use the app and composition ID recorded in `remotion.json` or the accepted standalone project. Use the browser and FFprobe for that app or project. Open Studio for the user when the user requests a preview.
+For a new run, `./setup new` records the app in `remotion_dir` when configured, even when `--directory` puts the run elsewhere. Use `./setup new --standalone` to select standalone production explicitly. If the user supplies a project, use that project and its supported run mode. When resuming, use the app and composition ID recorded in `remotion.json` or the accepted standalone project. Use the browser and FFprobe for that app or project. Open Studio for the user when the user requests a preview.
 
 ### Shared app
 
-Run `./setup composition "<run-dir>"` from the Video Maker project root. It prints the editable composition path and writes `remotion.json` in the run folder. Give the skills the app's `AGENTS.md` and the relevant paths under `.agents/skills/` because the app is a separate project. Use the app's resource search command and the [asset instructions](stages/remotion-video-producer/references/assets.md) before selecting media.
+Run `./setup composition "<run-dir>"` from the Video Maker project root. It prints the editable composition path and writes `remotion.json` in the run folder. Give the skills the app's `AGENTS.md` and the relevant paths under `.agents/skills/` because the app is a separate project. Run `./setup doctor --run-dir "<run-dir>"` to check the chosen folder and shared app separately. If app registration fails because of write access, request scoped access for registration and keep accepted upstream work. Use `./setup resources "<run-dir>" --type image <search-terms>` and the [asset instructions](stages/remotion-video-producer/references/assets.md) before selecting media.
 
 Write the production manifest in the run folder. Keep the source and selected shared dependencies in the app. Copy the required media into the app's `public/` paths and verify each copy against the recorded hash. Use the saved composition ID in all Remotion commands.
 

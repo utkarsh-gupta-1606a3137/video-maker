@@ -80,7 +80,7 @@ for practices under trial and a `MEMORY.md` for approved choices specific to tha
 2. Run `./setup` from the Video Maker project root.
 3. Run `./setup doctor` to check the app and the render tools.
 
-Video Maker adds one editable composition per new run. It keeps the run record, production manifest and MP4 in the video folder. To create or recover a composition for a run manually, use `./setup composition /path/to/run`. Read the app's `AGENTS.md` for its catalog and Remotion skills. Use the saved app and composition to continue a shared run. Use the original project to continue a standalone run.
+Video Maker records the configured app when it creates each run. Use `--standalone` with `./setup new` to select standalone production. A custom run folder can use the shared app. Video Maker adds one editable composition per shared run. It keeps the run record, production manifest and MP4 in the video folder. To create or recover a composition for a run manually, use `./setup composition /path/to/run`. Read the app's `AGENTS.md` for its catalog and Remotion skills. Use the saved app and composition to continue a shared run. Use the original project to continue a standalone run.
 
 ### Use an existing Vaani installation
 
