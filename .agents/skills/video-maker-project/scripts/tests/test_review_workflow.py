@@ -15,6 +15,7 @@ sys.path.insert(0, str(SCRIPTS))
 from check_inputs import check_narration, check_speech
 from run_state import OUTPUTS, accept, digest_file, inspect_run, stage_candidate
 from review_evidence import candidate_id
+from narration_fixtures import write_job, write_settings
 
 
 class ReviewWorkflowTests(unittest.TestCase):
@@ -90,6 +91,10 @@ class ReviewWorkflowTests(unittest.TestCase):
                         "schema_version": "vaani-word-timestamps/1",
                         "audio": {"sha256": digest_file(self.run / files["audio"])},
                     }))
+                elif role == "speech-settings":
+                    write_settings(self.run, name)
+                elif role == "vaani-job":
+                    write_job(self.run, name)
                 else:
                     self.put(name, role)
             accept(self.run, self.state, stage, [f"{r}={n}" for r, n in files.items()], "")
@@ -130,6 +135,46 @@ class ReviewWorkflowTests(unittest.TestCase):
         self.put("speech.txt", "Say hello. Keep the ticket.")
         with self.assertRaisesRegex(ValueError, "B01.N02"):
             check_speech(master, export)
+
+    def test_reopen_rejects_old_narration_for_changed_voice_or_reference(self):
+        self.state.pop("require_reviews")
+        for name in ("brief", "source", "master", "speech", "audio"):
+            self.put(f"{name}.txt", name)
+        def accept_inputs():
+            accept(self.run, self.state, "script",
+                   ["master=master.txt", "speech=speech.txt", "speech-settings=speech-settings.txt"], "")
+
+        accept(self.run, self.state, "brief", ["brief=brief.txt", "source=source.txt"], "")
+        write_settings(self.run, "speech-settings.txt")
+        accept_inputs()
+        self.put("timestamps.txt", json.dumps({
+            "schema_version": "vaani-word-timestamps/1",
+            "audio": {"sha256": digest_file(self.run / "audio.txt")},
+        }))
+        write_job(self.run, "vaani-job.txt")
+        artifacts = ["audio=audio.txt", "timestamps=timestamps.txt", "vaani-job=vaani-job.txt"]
+        accept(self.run, self.state, "narration", artifacts, "")
+        for key in ("voice_id", "model_identity", "prepared_text_identity"):
+            with self.subTest(key=key):
+                write_settings(self.run, "speech-settings.txt")
+                data = json.loads((self.run / "speech-settings.txt").read_text())
+                if key == "voice_id":
+                    data["request"][key] = "abhay"
+                else:
+                    data[key] = "c" * 64
+                self.put("speech-settings.txt", json.dumps(data))
+                accept_inputs()
+                self.assertEqual(inspect_run(self.run, self.state)[1]["narration"]["status"], "stale")
+                with self.assertRaisesRegex(ValueError, key):
+                    accept(self.run, self.state, "narration", artifacts, "")
+        write_job(self.run, "vaani-job.txt")
+        timings = json.loads((self.run / "timestamps.txt").read_text())
+        self.put("timestamps.txt", json.dumps({**timings, "warnings": ["other timestamp export"]}))
+        with self.assertRaisesRegex(ValueError, "timestamp digest"):
+            accept(self.run, self.state, "narration", artifacts, "")
+        write_job(self.run, "vaani-job.txt")
+        accept(self.run, self.state, "narration", artifacts, "")
+        self.assertEqual(inspect_run(self.run, self.state)[1]["narration"]["status"], "accepted")
 
     def test_narration_check_rejects_unordered_anchors(self):
         audio = self.run / "narration.wav"

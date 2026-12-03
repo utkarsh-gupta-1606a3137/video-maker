@@ -16,6 +16,7 @@ sys.path.insert(0, str(SCRIPTS))
 
 from check_production import CheckError, check_production
 from review_evidence import candidate_id
+from narration_fixtures import write_job, write_settings
 from run_state import OUTPUTS, accept, digest_file, inspect_run, stage_candidate
 from shared_remotion import APP_RUNTIME_FILES, BINDING, REGISTER_COMMAND
 
@@ -83,6 +84,10 @@ def upstream(run):
                     "schema_version": "vaani-word-timestamps/1",
                     "audio": {"sha256": digest_file(run / "audio.wav")},
                 }).name
+            elif role == "speech-settings":
+                write_settings(run, name)
+            elif role == "vaani-job":
+                write_job(run, name, audio="audio.wav", timestamps="timestamps.json")
             else:
                 put(run, name, role)
             fields.append(f"{role}={name}")
@@ -206,7 +211,7 @@ class SharedRemotionTests(unittest.TestCase):
         local = self.base / "video-maker"
         scripts = local / SCRIPTS.relative_to(ROOT)
         scripts.mkdir(parents=True)
-        for name in ("shared_remotion.py", "run_state.py", "review_evidence.py"):
+        for name in ("shared_remotion.py", "run_state.py", "review_evidence.py", "narration_provenance.py"):
             shutil.copy2(SCRIPTS / name, scripts)
         shutil.copy2(ROOT / "setup", local)
         shutil.copy2(ROOT / "config.example.json", local)

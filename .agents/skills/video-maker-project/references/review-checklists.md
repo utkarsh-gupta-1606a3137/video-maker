@@ -14,7 +14,7 @@ The main chat selects the current section and includes it in the [review assignm
 
 ## Narration
 
-- **Evidence.** Effective voice and language, recording and timing validation result, recognized wording beside approved wording at material discrepancies, rate basis, and known added gaps.
+- **Evidence.** Approved speech settings, completed Vaani job manifest, recording and timing validation result, recognized wording beside approved wording at material discrepancies, rate basis, and known added gaps.
 - **Check.** Look for omissions, changed meaning, disputed terms, and gaps that interrupt the explanation. State where recognition provides uncertain evidence. Record what the user needs to hear during playback.
 
 ## Timing analysis

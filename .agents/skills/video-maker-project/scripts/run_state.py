@@ -13,6 +13,7 @@ import sys
 import tempfile
 
 from review_evidence import candidate_id, verify_review
+from narration_provenance import verify_job, verify_settings
 
 from shared_remotion import (
     APP_RUNTIME_FILES, BINDING, MANIFEST, REGISTER_COMMAND, app_media, app_path, load_binding, shared_sources,
@@ -24,7 +25,7 @@ LOCK = ".run-state.lock"
 OUTPUTS = {
     "brief": ("brief", "source"),
     "script": ("master", "speech", "speech-settings"),
-    "narration": ("audio", "timestamps"),
+    "narration": ("audio", "timestamps", "vaani-job"),
     "analysis": ("analysis",),
     "board": ("board",),
     "production": ("mp4", "project", "manifest"),
@@ -275,8 +276,12 @@ def stage_candidate(run_dir, state, stage, specifications, *, before_export=Fals
         if mode.get("app_dir") and load_binding(run_dir)[0] != Path(mode["app_dir"]):
             raise ValueError("The Remotion binding does not match the app selected at run creation.")
     artifacts = {role: fingerprint(run_dir, role, path) for role, path in paths.items()}
+    if stage == "script":
+        verify_settings(run_dir, artifacts["speech-settings"], artifacts["speech"])
     if stage == "narration":
         verify_narration(run_dir, artifacts)
+        approved = verify_settings(run_dir, available["speech-settings"], available["speech"])
+        verify_job(run_dir, artifacts, approved)
     if stage == "production":
         verify_production(run_dir, artifacts, available)
 

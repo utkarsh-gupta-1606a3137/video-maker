@@ -53,7 +53,7 @@ The main chat performs each stage and prepares evidence for its [review checklis
 |---|---|---|
 | `brief` | Save the source and brief for independent review. Snapshot material external inputs. | `source`, `brief` |
 | `script` | Use the [scriptwriter guide](stages/educational-scriptwriter/guide.md). Write the master and export the spoken spans. Record effective narration settings before approval. Verify the spoken export and obtain script review before synthesis. | `master`, `speech`, `speech-settings` |
-| `narration` | Generate the WAV and word timestamps. Check identity and timing bounds. Provide written review evidence and record open playback questions. | `audio`, `timestamps` |
+| `narration` | Generate the WAV and word timestamps. Check identity and timing bounds. Provide written review evidence and record open playback questions. | `audio`, `timestamps`, `vaani-job` |
 | `analysis` | Use the [timing guide](stages/narration-analyzer/guide.md). Map the approved script to the recording. Check material occurrences, boundaries and uncertainty with the timing reviewer. | `analysis` |
 | `board` | Use the [visual director guide](stages/visual-director/guide.md). Resolve screen copy, actions, continuity and timings with the storyboard reviewer. | `board`, plus required source assets |
 | `production` | Use the [Remotion producer guide](stages/remotion-video-producer/guide.md). Run preflight. Build and verify the independent screen-content review before export. Validate the MP4. Give the export to the user for playback. | `project`, `manifest`, `mp4` |
@@ -76,7 +76,32 @@ For narration, use the executable printed on the `Vaani:` line with the voice an
 "<vaani>" synthesize --resume "<Vaani job-dir>" --output "<run-dir>/narration.wav" --word-timestamps --json
 ```
 
-Before script acceptance, record the voice, language, effective Vaani settings, and planned post-processing. Use those settings for synthesis after acceptance. Record a proposed pause only when it supports a concrete viewer task. Record the Vaani job path when available. Resume that job only if it was created from the same accepted speech and settings. Wait for the process and check its outputs before starting a second invocation.
+Before script acceptance, record the effective settings for the approved spoken export:
+
+```bash
+python3 <scripts>/narration_provenance.py --vaani-dir "<vaani-dir>" \
+  --speech "<run-dir>/speech.txt" --language hi --voice utkarsh \
+  > "<run-dir>/speech-settings.json"
+```
+
+Use the same language, voice, seed, and audio normalization for synthesis. With
+the older pinned Vaani installation, use its configured voice and omit the CLI
+language flag if its help does not list that flag. Keep planned audio edits in
+the run notes. For MCP, make one `generate_narration` call with `word_timestamps: true`.
+Keep the call open until it returns the result or an error. Do not poll the
+job or repeat setup checks while the call runs. Progress notifications are
+optional and do not require a follow-up call. If a call fails, inspect its
+result before you resume the same job or start a new one.
+
+After narration, copy the completed `manifest_file` from the Vaani result into
+the run folder as `vaani-job.json`. Include `--artifact vaani-job=vaani-job.json`
+in both the narration candidate and acceptance commands. Use the exact WAV and
+timestamp JSON from this job. The helper checks the approved speech and
+settings, model and voice profile, plus both output digests. If the voice,
+reference, or speech changes, create a new settings file and approve it before
+generating a new narration. Record the source pair before editing its timing.
+If you edit the audio later, derive the timing analysis from the edited clock
+and keep the source pair and edit evidence.
 
 If Vaani reports that Metal is unavailable in the sandbox, use a scoped local execution approval when available. A WAV and matching timestamp file made by the same command in Terminal can also be used after the usual handoff checks.
 
