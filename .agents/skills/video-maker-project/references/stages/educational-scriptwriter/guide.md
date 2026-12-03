@@ -62,7 +62,7 @@ When the user returns answers or revised content, apply the editor's actual deci
 
 ## Writing handoff
 
-In a managed run, finish the author checks below. Use the team contract supplied in your task to spawn your own independent reviewer. Give it the version of the master and spoken export, the approved source and brief, one demanding passage, and the [script review rubric](references/script-review.md). Receive findings directly and fix them before handing off to the manager. In standalone work, apply the rubric in a distinct pass. Add numeric scores when the user asks for a rating.
+Finish the author checks below. In a managed run, prepare the review evidence for the main chat using the Video Maker review contract. In standalone work, apply the [script review rubric](references/script-review.md) in a distinct pass. Add numeric scores when the user asks for a rating.
 
 Before handoff, check:
 

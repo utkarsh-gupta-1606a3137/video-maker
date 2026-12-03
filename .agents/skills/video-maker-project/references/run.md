@@ -1,18 +1,15 @@
 # Stage and resume contract
 
-Use the bundled [run-state helper](../scripts/run_state.py). Run `./setup new <slug>` from the project root to create a new run and use the helper directly for an existing run. Resolve file arguments relative to the run folder or provide absolute paths inside it. Copy or author only what this run needs. Keep meaningful issues and decisions in a short `decisions.md` alongside the state. Record the owner, affected artifact revision and decision. The manager accepts a revision after confirming that the relevant reviewer and tester reports cover those files and that any user approval is complete. Record the report paths in the acceptance note. The helper records file identity. The reports provide review and test evidence.
+Use the run-state helper for the [selected Remotion mode](#remotion-mode-and-commands). Use paths inside the run folder. Save pending issues and decisions in `decisions.md`. Keep the candidate, reviewer result, and test evidence tied to the same revision. Follow the [review contract](team-review.md).
 
 ```bash
 python3 <helper> init <run-dir>
 python3 <helper> status <run-dir>
-python3 <helper> accept <run-dir> brief --artifact source=lesson.md --artifact brief=brief.md --note "Brief review passed. Evidence in reviews/brief.md"
+python3 <helper> candidate <run-dir> brief --artifact source=lesson.md --artifact brief=brief.md
+python3 <helper> accept <run-dir> brief --artifact source=lesson.md --artifact brief=brief.md --review reviews/brief.json
 ```
 
-Pass only arguments for completed artifacts with the applicable independent review and technical test evidence recorded. Recheck status on resume and after accepting a changed handoff. Keep a single coordinator for a run. An artifact can be reused when its own bytes and required input identities still match. The first pending or stale stage is where the normal production sequence resumes. Save unresolved issues in `decisions.md` before stopping. Imported work needs the same review and provenance as newly produced work. Use an audio hash to verify recording identity. Use the transcript and approved speech text to check wording. Record any open playback questions for the user.
-
-## Team and independent checks
-
-Apply the [team, review, and testing contract](team-review.md). The author runs the required independent review and sends one reviewed handoff. The separate tester records applicable technical results. The manager advances the run after the checks pass.
+New run records require passing review evidence. Existing accepted records remain readable. Use `--review` for stages newly accepted or repaired under this workflow, including in older runs. Use the first pending or stale stage to resume. Reuse accepted artifacts when their inputs and identities still match. Imported work needs applicable review and provenance.
 
 ## Channel preferences
 
@@ -50,14 +47,23 @@ Use the explicitly requested channel profile first, then the file named by `chan
 
 ## Production stages
 
-| Stage | Instruction and checkpoint | Roles for acceptance |
+The main chat performs each stage and prepares evidence for its [review checklist](review-checklists.md).
+
+| Stage | Main chat work and acceptance check | Artifact roles |
 |---|---|---|
-| `brief` | The manager saves the source and brief for independent review. Snapshot material external inputs before relying on them. | `source`, `brief` |
-| `script` | The Educational Scriptwriter authors the master and spoken export. Its reviewer checks the lesson logic, high-density phrasing, visual evidence, and source coverage before synthesis. The test role confirms the spoken export matches the master. Before script acceptance, obtain the effective speech settings from the Narration Producer. | `master`, `speech`, `speech-settings` |
-| `narration` | The Narration Producer uses the accepted speech settings, generates the WAV and word timestamps, and reports any engineered gaps. The narration reviewer checks wording, timestamp-derived pace, and gap reports. Record audible delivery as a user playback question. The technical tester checks the recording identity, warnings, and usable timestamp coverage. | `audio`, `timestamps` |
-| `analysis` | The Narration Analyzer maps script spans to the accepted recording, identifies ambiguous cues, and reports pacing evidence. Its reviewer checks material mappings and uncertainty. Route technical timing validation to the test role. | `analysis` |
-| `board` | Review the written storyboard for visible objects, exact screen text, setup, action, result, continuity and cue timing. Resolve creative questions before production. | `board`, plus separately required source assets |
-| `production` | Build the approved storyboard in Remotion. The producer compares React source and the frame plan with the board. The tester runs automated preflight and export checks. Give the export to the user for playback. | `project`, `manifest` and `mp4` as specified under [Remotion mode and commands](#remotion-mode-and-commands). |
+| `brief` | Save the source and brief for independent review. Snapshot material external inputs. | `source`, `brief` |
+| `script` | Use the [scriptwriter guide](stages/educational-scriptwriter/guide.md). Write the master and export the spoken spans. Record effective narration settings before approval. Verify the spoken export and obtain script review before synthesis. | `master`, `speech`, `speech-settings` |
+| `narration` | Generate the WAV and word timestamps. Check identity and timing bounds. Provide written review evidence and record open playback questions. | `audio`, `timestamps` |
+| `analysis` | Use the [timing guide](stages/narration-analyzer/guide.md). Map the approved script to the recording. Check material occurrences, boundaries and uncertainty with the timing reviewer. | `analysis` |
+| `board` | Use the [visual director guide](stages/visual-director/guide.md). Resolve screen copy, actions, continuity and timings with the storyboard reviewer. | `board`, plus required source assets |
+| `production` | Use the [Remotion producer guide](stages/remotion-video-producer/guide.md). Run preflight. Build and verify the independent screen-content review before export. Validate the MP4. Give the export to the user for playback. | `project`, `manifest`, `mp4` |
+
+Run the compact input checks from the selected run-state helper's scripts directory. Use the reports as evidence for script and narration reviews.
+
+```bash
+python3 <scripts>/check_inputs.py speech "<run-dir>/master.md" "<run-dir>/speech.txt"
+python3 <scripts>/check_inputs.py narration "<run-dir>/narration.wav" "<run-dir>/narration.timestamps.json"
+```
 
 ## Local tools
 
@@ -70,9 +76,9 @@ For narration, use the executable printed on the `Vaani:` line with the voice an
 "<vaani>" synthesize --resume "<Vaani job-dir>" --output "<run-dir>/narration.wav" --word-timestamps --json
 ```
 
-Before script acceptance, ask the Narration Producer for the voice, language, effective Vaani settings, and planned post-processing. Reuse that worker for synthesis when the script and settings are accepted. Record a proposed pause only when it supports a concrete viewer task. Record the Vaani job path when available. Resume that job only if it was created from the same accepted speech and settings. Wait for the process and check its outputs before starting a second invocation.
+Before script acceptance, record the voice, language, effective Vaani settings, and planned post-processing. Use those settings for synthesis after acceptance. Record a proposed pause only when it supports a concrete viewer task. Record the Vaani job path when available. Resume that job only if it was created from the same accepted speech and settings. Wait for the process and check its outputs before starting a second invocation.
 
-If the Vaani worker reports that Metal is unavailable in the sandbox, use a scoped local execution approval when available. A WAV and matching timestamp file made by the same command in Terminal can also be used after the usual handoff checks.
+If Vaani reports that Metal is unavailable in the sandbox, use a scoped local execution approval when available. A WAV and matching timestamp file made by the same command in Terminal can also be used after the usual handoff checks.
 
 If recognition comes back in the wrong language or largely unrelated to the speech, keep the recording and inspect Vaani's effective Whisper language and the sidecar warnings. A successful process and matching audio hash can still accompany unusable timing. Recover timing with a compatible local configuration or leave the affected timing unresolved. Preserve the authored lesson language and keep any draft dependent on those times marked as such.
 
@@ -84,7 +90,7 @@ For a new run, `./setup new` records the app in `remotion_dir` when configured, 
 
 ### Shared app
 
-Run `./setup composition "<run-dir>"` from the Video Maker project root. It prints the editable composition path and writes `remotion.json` in the run folder. Give the skills the app's `AGENTS.md` and the relevant paths under `.agents/skills/` because the app is a separate project. Run `./setup doctor --run-dir "<run-dir>"` to check the chosen folder and shared app separately. If app registration fails because of write access, request scoped access for registration and keep accepted upstream work. Use `./setup resources "<run-dir>" --type image <search-terms>` and the [asset instructions](stages/remotion-video-producer/references/assets.md) before selecting media.
+Run `./setup composition "<run-dir>"` from the Video Maker project root. It prints the editable composition path and writes `remotion.json` in the run folder. Read the app's `AGENTS.md` and the relevant local Remotion skill. Run `./setup doctor --run-dir "<run-dir>"` to check the chosen folder and shared app separately. If app registration fails because of write access, request scoped access for registration and keep accepted upstream work. Use `./setup resources "<run-dir>" --type image <search-terms>` and the [asset instructions](stages/remotion-video-producer/references/assets.md) before selecting media.
 
 Write the production manifest in the run folder. Keep the source and selected shared dependencies in the app. Copy the required media into the app's `public/` paths and verify each copy against the recorded hash. Use the saved composition ID in all Remotion commands.
 
@@ -98,10 +104,10 @@ python3 "<skill>/scripts/check_production.py" "<run-dir>/production.json" --shar
 python3 "<skill>/scripts/check_production.py" "<run-dir>/production.json" --shared --ffprobe "<ffprobe>" --check-export "exports/<video>.mp4"
 ```
 
-Run the first validator command before building. Use a new output path for a new revision unless the user requests replacement. After the export check, use the following artifact arguments when accepting production.
+Run the first validator command before building. Before export, fingerprint the built project and manifest with `candidate <run-dir> production` and obtain the passing screen-content review. Use a new output path for a new revision unless the user requests replacement. After the export check, use the following artifact arguments when accepting production.
 
 ```bash
---artifact project=remotion.json --artifact manifest=production.json --artifact mp4=exports/<video>.mp4
+--artifact project=remotion.json --artifact manifest=production.json --artifact mp4=exports/<video>.mp4 --review reviews/production.json
 ```
 
 ### Standalone project
@@ -112,7 +118,7 @@ For a new standalone project, run `./setup scaffold "<run-dir>"` from the projec
 npm run render -- Video "out/<video>.mp4" --browser-executable "<browser>"
 ```
 
-The separate test role runs the validator from the same editable project:
+Run the validator from the editable project:
 
 ```bash
 python3 "<skill>/scripts/check_production.py" production.json --ffprobe "<ffprobe>" --check-export "out/<video>.mp4"
@@ -120,10 +126,10 @@ python3 "<skill>/scripts/check_production.py" production.json --ffprobe "<ffprob
 
 Use the real composition ID if it differs from the starter's `Video`. If the render browser reports a macOS Mach port permission error, retry the scoped render command with local execution approval when available. The validator checks an MP4 inside the Remotion project. After it passes, place the validated file in the run's `exports/` folder and accept that copy. Preserve earlier exports when delivering a new revision unless the user requests replacement.
 
-Accept the standalone editable directory as `project` and its `production.json` as `manifest`.
+Use the built editable directory as `project` and its `production.json` as `manifest` for the screen-review candidate and production acceptance. Store review files outside the editable project.
 
 ## Changes after acceptance
 
-Reopen a stage before deliberately repairing it when its recorded files still match. Use `python3 <helper> reopen <run-dir> <stage> --reason "short reason"`. Keep accepted upstream work. Reaccept the stage after its checks pass. If exact bytes and relevant inputs are unchanged, dependent work may stay reusable. A visual-only fix should leave narration and analysis untouched. A change in speech or voice reopens audio and timestamps. A changed master reopens analysis even when the spoken export is identical. Give an affected revision back to its original owner. The owner reuses its reviewer if review applies. The tester repeats affected technical checks. Review a reused downstream artifact again if a new finding changes what it communicates.
+Reopen a stage before deliberately repairing it when its recorded files still match. Use `python3 <helper> reopen <run-dir> <stage> --reason "short reason"`. Keep accepted upstream work. Reaccept the stage after its checks pass. If exact bytes and relevant inputs are unchanged, dependent work may stay reusable. A visual-only fix should leave narration and analysis untouched. A change in speech or voice reopens audio and timestamps. A changed master reopens analysis even when the spoken export is identical. Reuse the reviewer for the affected checks and repeat the applicable local tests. Review a reused downstream artifact again if a new finding changes what it communicates.
 
 Call out what blocks delivery when a critical source, cue, asset, environment or editorial decision is unresolved. Timing uncertainty can support a wider storyboard cue if it preserves meaning and the director can justify it from the evidence. A cue-relative board or an exploratory render with unresolved decisions is a draft.

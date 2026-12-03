@@ -35,9 +35,9 @@ Enter this prompt in the Codex chat.
 
 > Use $video-maker-project to make a short narrated video from `examples/ice-and-water.md`. Show me the preview before you export the final MP4.
 
-### How agents hand off work
+### How production and review work
 
-The main chat starts the specialist workers. Each author starts an independent reviewer for work through the storyboard. The worker fixes review findings and sends one reviewed handoff to the main chat. Remotion production uses source checks and automated tests. You review the rendered video. See the [team and review workflow](.agents/skills/video-maker-project/references/team-review.md).
+The main chat produces the video, runs local checks, and fixes findings. Subagents only review specific drafts or the built composition. Each reviewer uses the checklist and evidence supplied by the main chat. You review the rendered video. See the [review workflow](.agents/skills/video-maker-project/references/team-review.md).
 
 ## Video folders
 

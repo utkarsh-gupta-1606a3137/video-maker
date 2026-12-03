@@ -1,0 +1,39 @@
+# Stage review checklists
+
+The main chat selects the current section and includes it in the [review assignment](team-review.md). Include enough exact evidence for the scope of the check. Reviewers use the evidence supplied with the assignment.
+
+## Brief
+
+- **Evidence.** Brief, viewer objective, constraints, and the source passages that establish material claims and qualifications. Include the original passage if the brief uses a translation or extract.
+- **Check.** Confirm the audience, expected outcome, scope, facts, assumptions, and the distinction between an illustrative example and a measured result. Identify the public title and any internal metadata separately.
+
+## Script
+
+- **Evidence.** Exact master script, relevant original claims and conditions, and the spoken-export comparison result. Include all spoken spans and associated visual directions for a whole-script review.
+- **Check.** Assess first-listen flow, reasoning, qualifications, actor and action, analogy limits when applicable, useful visual evidence, and plain language. Read a demanding passage at speaking pace. In Hinglish, check natural phrasing with familiar technical terms. Flag production words in speech or a public title that contains an internal tracking label. Use the comparison result for exact export equality.
+
+## Narration
+
+- **Evidence.** Effective voice and language, recording and timing validation result, recognized wording beside approved wording at material discrepancies, rate basis, and known added gaps.
+- **Check.** Look for omissions, changed meaning, disputed terms, and gaps that interrupt the explanation. State where recognition provides uncertain evidence. Record what the user needs to hear during playback.
+
+## Timing analysis
+
+- **Evidence.** Relevant cue entries, exact master wording and nearby recognized words with original word references, times and uncertainty flags. Include material repeated or disputed anchors and the coverage and bounds results.
+- **Check.** Confirm the intended occurrence, actor, direction, negation, conditions, and supported endpoints. Leave uncertain endpoints open or use a wider supported window when it preserves the intended inference.
+
+## Storyboard
+
+- **Evidence.** Exact written board, viewer objective, relevant narration anchors, binding visual decisions and assumptions.
+- **Check.** Trace setup, trigger, result, and what stays the same. Check whether the planned visual teaches the intended mechanism. Check continuity, focus, time to inspect a result, exact scene copy, and literal text in recurring elements such as a chapter header. Flag any creative decision the build needs that the board has left open.
+
+## Built composition
+
+- **Evidence.** Approved copy, visual and media decisions, and the implemented screen content for the exact candidate. Provide visible text and its source location or exact source excerpts. Include the shared components, overlays, captions, conditional states, and media that can change what appears on screen. Use extracted text or markup when it covers the implemented state. Name any material gap in the evidence.
+- **Check.** Compare the implemented content with the approved board for each scene and recurring element. Flag added tracking IDs, placeholders, unapproved labels, misleading images, omitted teaching evidence, and states that no longer convey the intended action. Keep IDs, terms, source values, and labels that serve the viewer. Report a missing comparison as blocked. Leave rendered legibility, motion, and aural delivery for user playback.
+
+## Technical checks run by the main chat
+
+- Confirm the spoken export, recording identity, timestamp bounds, and accepted input versions.
+- Run the production preflight validator for the selected app or project. Validate the delivered MP4 for frame coverage, resolution, frame rate, duration and audio.
+- Keep evidence for the exact tested files. Record any remaining playback questions separately.

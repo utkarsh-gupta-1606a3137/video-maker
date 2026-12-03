@@ -12,6 +12,8 @@ import subprocess
 import sys
 import tempfile
 
+from review_evidence import candidate_id, verify_review
+
 from shared_remotion import (
     APP_RUNTIME_FILES, BINDING, MANIFEST, REGISTER_COMMAND, app_media, app_path, load_binding, shared_sources,
 )
@@ -209,8 +211,14 @@ def inspect_run(run_dir, state):
             ]
             if changed:
                 reason = f"input missing or changed: {', '.join(changed)}"
+        evidence = record.get("review")
+        if reason is None and evidence is None and state.get("require_reviews"):
+            reason = "review result is missing"
         if reason is None:
-            for role, accepted in record["artifacts"].items():
+            checks = dict(record["artifacts"])
+            if evidence is not None:
+                checks["review"] = evidence
+            for role, accepted in checks.items():
                 try:
                     actual = fingerprint(run_dir, role, accepted["path"])
                 except (ValueError, OSError) as error:
@@ -220,6 +228,8 @@ def inspect_run(run_dir, state):
                     reason = f"output changed: {role}"
                     break
         result = {"artifacts": record["artifacts"], "note": record["note"]}
+        if evidence is not None:
+            result["review"] = evidence
         if "remotion" in record:
             result["remotion"] = record["remotion"]
         if reason is None:
@@ -231,7 +241,7 @@ def inspect_run(run_dir, state):
     return available, results
 
 
-def accept(run_dir, state, stage, specifications, note):
+def stage_candidate(run_dir, state, stage, specifications, *, before_export=False):
     available, _ = inspect_run(run_dir, state)
     missing = set(DEPENDENCIES[stage]) - available.keys()
     if missing:
@@ -246,7 +256,12 @@ def accept(run_dir, state, stage, specifications, note):
         if role not in OUTPUTS[stage] and not is_asset:
             raise ValueError(f"{stage} does not produce the {role!r} artifact")
         paths[role] = path
-    missing = set(OUTPUTS[stage]) - paths.keys()
+    required = set(OUTPUTS[stage])
+    if stage == "production" and before_export:
+        required.remove("mp4")
+        if "mp4" in paths:
+            raise ValueError("omit mp4 from the production review candidate")
+    missing = required - paths.keys()
     if missing:
         raise ValueError(f"{stage} needs outputs: {', '.join(sorted(missing))}")
     if stage == "production":
@@ -264,11 +279,23 @@ def accept(run_dir, state, stage, specifications, note):
         verify_narration(run_dir, artifacts)
     if stage == "production":
         verify_production(run_dir, artifacts, available)
+
+    return upstream(stage, available), artifacts
+
+
+def accept(run_dir, state, stage, specifications, note, review=None):
+    if review is None and state.get("require_reviews"):
+        raise ValueError("stage needs --review with a passing result for the exact candidate")
+    inputs, artifacts = stage_candidate(run_dir, state, stage, specifications)
     accepted = {
-        "inputs": upstream(stage, available),
+        "inputs": inputs,
         "artifacts": artifacts,
         "note": note,
     }
+    if review is not None:
+        evidence = fingerprint(run_dir, "review", review)
+        verify_review(run_dir / evidence["path"], evidence, stage, candidate_id(stage, inputs, artifacts))
+        accepted["review"] = evidence
     if stage == "production" and artifacts["project"]["path"] == BINDING:
         app, identifier = load_binding(run_dir)
         accepted["remotion"] = {
@@ -343,18 +370,20 @@ def save_state(run_dir, state):
 def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("init", "status", "accept", "reopen"):
+    for name in ("init", "status", "candidate", "accept", "reopen"):
         command = commands.add_parser(name)
         command.add_argument("run_dir", type=Path)
         if name == "init":
             mode = command.add_mutually_exclusive_group()
             mode.add_argument("--shared-app", type=Path)
             mode.add_argument("--standalone", action="store_true")
-        if name in {"accept", "reopen"}:
+        if name in {"candidate", "accept", "reopen"}:
             command.add_argument("stage", choices=OUTPUTS)
-        if name == "accept":
+        if name in {"candidate", "accept"}:
             command.add_argument("--artifact", action="append", required=True, metavar="ROLE=PATH")
+        if name == "accept":
             command.add_argument("--note", default="", help="short handoff check or decision")
+            command.add_argument("--review", type=Path, help="JSON result for the exact review candidate")
         if name == "reopen":
             command.add_argument("--reason", required=True)
     return parser.parse_args()
@@ -369,15 +398,21 @@ def main():
         with (run_dir / LOCK).open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             if args.command == "init" and not (run_dir / STATE).exists():
-                initial = {"schema_version": 1, "accepted": {}}
+                initial = {"schema_version": 1, "accepted": {}, "require_reviews": True}
                 if args.shared_app:
                     initial["remotion_mode"] = {"kind": "shared", "app_dir": str(args.shared_app.resolve())}
                 elif args.standalone:
                     initial["remotion_mode"] = {"kind": "standalone"}
                 save_state(run_dir, initial)
             state = load_state(run_dir)
+            if args.command == "candidate":
+                inputs, artifacts = stage_candidate(
+                    run_dir, state, args.stage, args.artifact, before_export=True,
+                )
+                print(json.dumps({"stage": args.stage, "candidate": candidate_id(args.stage, inputs, artifacts)}))
+                return 0
             if args.command == "accept":
-                accept(run_dir, state, args.stage, args.artifact, args.note.strip())
+                accept(run_dir, state, args.stage, args.artifact, args.note.strip(), args.review)
                 save_state(run_dir, state)
             if args.command == "reopen":
                 record = state["accepted"].get(args.stage)

@@ -20,4 +20,4 @@ the viewer needs time to find evidence. Keep the accepted narration track
 continuous and discuss any proposed speech changes with the manager. Avoid
 automatically adding silence at scene boundaries.
 
-**Check.** Compare a demanding sequence in the React source and frame plan with the written board. Check its trigger, resulting state, cue, and hold. Use the assigned tester for automated manifest and export checks. Leave actual playback assessment to the user.
+**Check.** Compare a demanding sequence in the React source and frame plan with the written board. Check its trigger, resulting state, cue, and hold. Run the automated manifest and export checks. Leave actual playback assessment to the user.

@@ -15,7 +15,8 @@ ROOT = SCRIPTS.parents[3]
 sys.path.insert(0, str(SCRIPTS))
 
 from check_production import CheckError, check_production
-from run_state import OUTPUTS, accept, digest_file, inspect_run
+from review_evidence import candidate_id
+from run_state import OUTPUTS, accept, digest_file, inspect_run, stage_candidate
 from shared_remotion import APP_RUNTIME_FILES, BINDING, REGISTER_COMMAND
 
 
@@ -123,6 +124,25 @@ class SharedRemotionTests(unittest.TestCase):
         ], "test")
         return run, state, manifest
 
+    def test_shared_review_covers_the_imported_screen_source(self):
+        run, state, _ = self.shared_run("Alpha")
+        source = ["project=remotion.json", "manifest=production.json"]
+        inputs, artifacts = stage_candidate(run, state, "production", source, before_export=True)
+        report = put_json(run, "reviews/production.json", {
+            "stage": "production",
+            "candidate": candidate_id("production", inputs, artifacts),
+            "verdict": "pass",
+            "coverage": "Shared layout and scenes",
+            "findings": [],
+        })
+        outputs = [*source, "mp4=exports/video.mp4"]
+        accept(run, state, "production", outputs, "", report)
+        self.assertEqual(inspect_run(run, state)[1]["production"]["status"], "accepted")
+
+        put(self.app, "src/library/common.jsx", "export const label = 'Internal report';")
+        with self.assertRaisesRegex(ValueError, "stage and candidate"):
+            accept(run, state, "production", outputs, "", report)
+
     def test_registry_and_render_inputs_are_checked_per_run(self):
         alpha, alpha_state, _ = self.shared_run("Alpha")
         beta, beta_state, _ = self.shared_run("Beta")
@@ -186,7 +206,7 @@ class SharedRemotionTests(unittest.TestCase):
         local = self.base / "video-maker"
         scripts = local / SCRIPTS.relative_to(ROOT)
         scripts.mkdir(parents=True)
-        for name in ("shared_remotion.py", "run_state.py"):
+        for name in ("shared_remotion.py", "run_state.py", "review_evidence.py"):
             shutil.copy2(SCRIPTS / name, scripts)
         shutil.copy2(ROOT / "setup", local)
         shutil.copy2(ROOT / "config.example.json", local)
@@ -199,8 +219,9 @@ class SharedRemotionTests(unittest.TestCase):
                                   check=True, text=True, capture_output=True)
 
         setup("new", "--directory", run)
-        mode = json.loads((run / "run-state.json").read_text())["remotion_mode"]
-        self.assertEqual(mode, {"kind": "shared", "app_dir": str(self.app)})
+        state = json.loads((run / "run-state.json").read_text())
+        self.assertEqual(state["remotion_mode"], {"kind": "shared", "app_dir": str(self.app)})
+        self.assertTrue(state["require_reviews"])
         put_json(local, "config.local.json", {"remotion_dir": None})
         setup("composition", run, "--id", "Alpha")
         setup("resources", run, "--type", "image", "macro")

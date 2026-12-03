@@ -13,7 +13,7 @@ At the start, read [LEARNINGS.md](LEARNINGS.md) for applicable lessons to try an
 
 - Read the approved storyboard, its source block and binding constraints. Check the asset paths and each written asset recipe. Check that the final narration matches the named recording and duration, using a reported hash when available. Use the master script and narration analysis when needed to clarify meaning or verify a cue. Preserve the supplied narration and treat ASR estimates as estimates. Send consequential source or timing disagreements back to the responsible role.
 - Resolve every scene's visible and audible elements to approved local files or approved construction recipes. Check which parts need independent movement. Use [Asset preparation](references/assets.md) for the difference between a reference and usable artwork. Keep asset sourcing, creative decisions and research in preparation, before the build begins.
-- Follow [Production preflight](references/preflight.md) to capture the locked source revision, settings, assets and frame schedule in `production.json`. Compare the plan against the board for completeness and supply the actual runtime and asset paths to technical testing. In a managed run, give the locked plan to the assigned tester using the team contract in your task. Use the passing preflight result before animating.
+- Follow [Production preflight](references/preflight.md) to capture the locked source revision, settings, assets and frame schedule in `production.json`. Compare the plan with the board and run the preflight validator before animating.
 - Return a short note for each blocker with **owner and scene or element, viewer effect, evidence and the correction or decision needed**. Route it through the manager in an explicitly managed `$video-maker-project` run. Prepare inputs while a blocker is open. Start the requested sequence after the sources, resources and creative decisions are resolved. Request another preflight when an approved source changes. Mark any expressly requested exploratory preview with outstanding items as a draft.
 
 ## Build the approved storyboard
@@ -29,9 +29,9 @@ At the start, read [LEARNINGS.md](LEARNINGS.md) for applicable lessons to try an
 
 - Compare the React source and frame plan with the approved storyboard. Check the scene order, objects, exact screen text, action cues, timing and continuity. Check only affected scenes after a local repair.
 - Use source files, manifests and automated text results for verification. Do not generate review renders or inspect rendered frames, clips, or video playback. Reserve playback and visual assessment of the finished video for the user.
-- Run automated preflight on the approved inputs. After export, run the [export validator](references/preflight.md#run-the-gates) with `--check-export`. In a managed run, request these checks from the assigned tester. Use its report in the final handoff. Production needs source verification and technical testing.
+- In a managed run, prepare evidence from the built composition and obtain the passing screen-content review before export. Include shared and conditional elements. After export, run the [export validator](references/preflight.md#run-the-gates) with `--check-export`.
 
 ## Deliver
 
 - Export after the source and automated preflight checks pass. For a preview-only or build-only request, deliver at the requested stopping point. Use the project’s Remotion renderer and compatible local browser tooling.
-- Give the tester the candidate export and its identity. After the required checks pass, send the manager one handoff with the export, editable source path, `production.json`, and test report. Give the app path and composition ID for a shared app. Include any open items for user playback.
+- Give the user the verified export and editable source. In a managed run, record the manifest, screen review, export check, and any open playback items. Give the app path and composition ID for a shared run.

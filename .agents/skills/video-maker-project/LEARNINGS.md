@@ -23,7 +23,7 @@ follows, the source conditions, and the visible action or comparison each cue
 calls for. For an analogy, check that the familiar actions make sense and that the
 script connects them to the required technical explanation.
 
-Follow the same beat through narration analysis and written storyboard review. Use the accepted timing evidence. Check that the written scene gives a visible trigger and result at the needed cue. Keep the result in view for the planned reading time. The worker fixes review findings in its own stage.
+Follow the same beat through narration analysis and written storyboard review. Use the accepted timing evidence. Check that the written scene gives a visible trigger and result at the needed cue. Keep the result in view for the planned reading time. Fix review findings in the main chat.
 
 **Review condition.** Use a lesson with a different mechanism. Record what script and storyboard review found. Record the user’s playback feedback if available.
 
