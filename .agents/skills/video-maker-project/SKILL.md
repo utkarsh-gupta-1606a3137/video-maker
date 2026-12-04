@@ -16,6 +16,7 @@ Read [LEARNINGS.md](LEARNINGS.md) for applicable review practices to try. Use [M
 - Do each production stage in the main chat. Start an independent subagent only to review a finished candidate. Send the stage checklist and its evidence using the [review contract](references/team-review.md). Run local checks and fix review findings in the main chat.
 - For a Hinglish run, include the [scriptwriter's Hinglish language policy](references/stages/educational-scriptwriter/guide.md#when-writing-hinglish) in the brief and handoffs. Ask the script reviewer to read a representative passage before synthesis for natural Hindi flow and familiar English vocabulary, including everyday words and engineering verbs. Carry accepted English terms through speech preparation, labels, captions and storyboard review. Record pronunciation or sound quality questions for user playback.
 - Use the configured [local tools](references/run.md#local-tools) for Vaani and Remotion. For a shared run, use its recorded app and composition, the app instructions, and the relevant catalog or Remotion skill. Open the author guide for the current stage.
+- For a shared run selected for the [resource selection pilot](references/run.md#resource-selection-pilot), prepare and review the resource plan between the two Visual Director passes.
 
 ## Review and repair
 

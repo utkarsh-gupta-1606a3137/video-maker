@@ -28,6 +28,12 @@ Use the review stage name from `run_state.py` and the SHA-256 returned by `candi
 
 Use `changes_needed` for required corrections and `blocked` for missing evidence. For each required correction give `location`, `evidence`, `effect`, and `fix`. For a blocked review state what evidence is missing in `coverage`. Return `pass` when the required checks pass and there are no open findings. Record questions for user playback in coverage.
 
+## Review the resource plan
+
+For a pilot run, the main chat runs `shasum -a 256 "<run-dir>/resource-plan.md"`. Give one independent reviewer that digest as `candidate`, the `resource-selection` stage name, and the evidence from the [resource checklist](review-checklists.md#resource-selection-and-preparation). The resource plan identifies the exact prepared files, their hashes, and the relevant source evidence. Use the same verdict and findings format as above. Save the result as `reviews/resource-selection.json`.
+
+Before board review, check that the review has a `pass` verdict, matches the current plan digest, and has no open findings. Confirm that the selected files still match the plan. Pass the plan and review result as [board artifacts](run.md#resource-selection-pilot). Board review also checks whether the selected resources work in the proposed scenes.
+
 ## Resolve findings and accept
 
 The main chat saves the reviewer's result under `reviews/` and tracks required fixes as a checklist in the run record or `decisions.md`. Keep the finding location, checked revision, and evidence of the fix. Reuse a reviewer for a correction when it is available. Give it the new candidate ID, changed material, and affected checks. The reviewer reports what it rechecked and what prior coverage still applies. A required review that cannot run or lacks evidence stays pending.

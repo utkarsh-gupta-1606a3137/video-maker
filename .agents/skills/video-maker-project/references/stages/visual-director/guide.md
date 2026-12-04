@@ -24,6 +24,25 @@ For Hinglish, carry familiar English terms and exact identifiers from the accept
 3. Describe the visual progression, layout, typography, color, motion and recurring objects in writing. List exact viewer-facing titles, labels and embedded text. Give asset references as implementation inputs.
 4. Describe the hardest moment as a sequence of written states. Give the setup, trigger, result, unchanged evidence and narration window. State what the viewer should infer and any likely misreading.
 
+### Optional visual and sound choices
+
+Use the options that serve the teaching beat. A beat can use narration and one simple visual. Each category is optional.
+
+| Option | When it can help |
+| --- | --- |
+| Main visual or layout | Establish the scene or show two related views together. |
+| Diagram, chart, or animated object | Make a relationship, transfer, comparison, or change visible. |
+| Cutaway, photo, or short clip | Show a real example or a detail the main view cannot show. |
+| Label, callout, or highlight | Direct attention to a control, value, source, or detail. |
+| Captions | Support speech comprehension while keeping important screen content clear. |
+| Background and visual style | Keep scenes consistent through layout, type, color, or texture. |
+| Transition | Change views while keeping the relevant relationship clear. |
+| Sound effect | Mark a specific action when the cue helps the viewer identify it. |
+| Music or ambience | Establish a place or support a section where speech can stay clear. |
+| Source audio excerpt | Let the viewer hear a sound that is evidence or part of the subject. |
+
+For a [resource selection pilot](../../run.md#resource-selection-pilot), identify useful resource needs in the draft direction. Give the beat, purpose, cue or duration, and any condition the result must preserve. Mark a cue as optional when the scene can work without it. For an event sound, describe the desired sound and its visible trigger. For a clip, name the action and the part that must stay visible.
+
 ## Pass 2. Specify the timed storyboard
 
 - Group beats into scenes by changes in teaching purpose, situation or representation. Assign scene IDs. Define recurring elements and treatments once, then use them by reference. For each scene, settle the visible composition, exact copy, important states, action and focus changes, narration anchors and what carries into the next scene. Give the production author a usable asset or concrete construction directions for each required element.

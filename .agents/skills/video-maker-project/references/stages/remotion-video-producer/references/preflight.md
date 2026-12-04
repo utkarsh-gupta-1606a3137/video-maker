@@ -24,6 +24,7 @@ Keep the source board as the visual authority. Load the resolved frame data into
 - Use paths relative to the run folder for the storyboard and other run inputs. For narration and staged media from the app, use `root: "app"` and a path under `public/videos/<composition-id>/` or `public/library/`. Use the narration path from the current composition. The `sha256` value identifies the bytes at the declared path.
 - Give selected catalog assets their `resource_id`. Add `source_sha256` when the staged file differs from the original. Add `source_range_ms` with integer `start` and `end` values when only part of a video or sound is used. Use milliseconds from the start of the original file. Include the start and exclude the end.
 - List the shared code used by the composition in `shared_inputs`. Use paths under the app's `src/library/`. Use the most specific imported files or directories so unrelated edits do not affect an accepted run.
+- For a resource selection pilot, compare the reviewed resource plan with the board, the manifest's assets and shared inputs, and the files used by the composition. Confirm that each planned resource resolves to the reviewed version and that the required credit is accounted for. Apply the existing media hashes and source range fields.
 
 ## Run the gates
 

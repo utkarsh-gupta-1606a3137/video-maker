@@ -23,15 +23,24 @@ The main chat selects the current section and includes it in the [review assignm
 - **Evidence.** Relevant cue entries, exact master wording and nearby recognized words with original word references, times and uncertainty flags. Include material repeated or disputed anchors and the coverage and bounds results.
 - **Check.** Confirm the intended occurrence, actor, direction, negation, conditions, and supported endpoints. Leave uncertain endpoints open or use a wider supported window when it preserves the intended inference.
 
+## Resource selection and preparation
+
+- **Evidence.** Exact resource plan, relevant beat or event, prepared local revision, applicable source and credit evidence, and any preview or local check needed to assess the proposed use. Include the reason for adapting, building, or omitting a part when it affects the lesson.
+- **Teaching fit.** Check that each selected resource supports the beat. Inspect defaults that could change the meaning or distract from it, such as sample data, text, camera movement, branding, or sound.
+- **Practical fit.** Check that the proposed crop, trim, timing, or styling preserves the evidence. For sound, check that the planned cue has a clear purpose and leaves room for the narration. Confirm the chosen library path and revision, and the license and credit evidence for external resources.
+- **Proportionality.** Assess the selected treatment and the effort needed to adapt it. A custom part or an omitted optional cue can pass. Judge the choices that affect the lesson.
+
 ## Storyboard
 
 - **Evidence.** Exact written board, viewer objective, relevant narration anchors, binding visual decisions and assumptions.
 - **Check.** Trace setup, trigger, result, and what stays the same. Check whether the planned visual teaches the intended mechanism. Check continuity, focus, time to inspect a result, exact scene copy, and literal text in recurring elements such as a chapter header. Flag any creative decision the build needs that the board has left open.
+- **Resource pilot.** Use the reviewed resource plan to check the proposed use. Verify the entry cue, duration or exit, any crop or trim that changes meaning, and how an audio cue works with narration. Give the scene or event ID in a finding.
 
 ## Built composition
 
 - **Evidence.** Approved copy, visual and media decisions, and the implemented screen content for the exact candidate. Provide visible text and its source location or exact source excerpts. Include the shared components, overlays, captions, conditional states, and media that can change what appears on screen. Use extracted text or markup when it covers the implemented state. Name any material gap in the evidence.
 - **Check.** Compare the implemented content with the approved board for each scene and recurring element. Flag added tracking IDs, placeholders, unapproved labels, misleading images, omitted teaching evidence, and states that no longer convey the intended action. Keep IDs, terms, source values, and labels that serve the viewer. Report a missing comparison as blocked. Leave rendered legibility, motion, and aural delivery for user playback.
+- **Resource pilot.** Verify the implemented selection and version against the plan and board. Check visible credit placement and use source or local check evidence for crop, timing, and audio settings. Record playback questions for the user.
 
 ## Technical checks run by the main chat
 

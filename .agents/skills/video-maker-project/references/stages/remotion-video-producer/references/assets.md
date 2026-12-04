@@ -16,6 +16,8 @@ A style frame establishes what a shot should look like. Use it directly on scree
 
 ## Media in a shared app
 
+For a [resource selection pilot](../../../run.md#resource-selection-pilot), use the accepted resource plan and the exact library revisions it names. Apply the crop, trim, placement, text, and sound treatment from the board. Check the render copy against the plan. Send any material substitution or change in intended use back through the affected resource and storyboard checks. Use the steps below for other shared-app runs.
+
 1. Before you fetch external media, run `./setup resources "<run-dir>" --type audio calm keys` from Video Maker. The command records the query and matching resource IDs in the run's `resource-search.jsonl`. Search for relevant candidates for the scene.
 2. Open the `resource.json` records for the relevant results. Check the description, rights, file hash and source segments. Open the actual file or a short preview when a material detail about the action, sound, crop or timing is still open.
 3. Prepare the selected media for the render. Use `public/videos/<composition-id>/` for narration and other media for one video. Use `public/library/<resource-id>/<revision>/` for reused media.

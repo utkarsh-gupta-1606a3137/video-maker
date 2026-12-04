@@ -15,6 +15,10 @@ Identify the viewer title separately from any internal lesson ID. Give the maste
 | Shared look and motion | Specify typography, layout, color, recurring objects and motion rules in text. List exact text for recurring elements. |
 | Hardest moment | Describe the setup, trigger, result and unchanged state as written steps. Include the narration window and expected inference. |
 
+For a [resource selection pilot](../../../run.md#resource-selection-pilot), give the resource stage any material needs by beat or event. Use one line per distinct need and refer to it from other beats when useful. Record the purpose, behavior, cue or span, and any condition the resource must preserve. If the beat works either way, mark the cue as optional.
+
+Example. At the visible Enter press, add an optional short, quiet keypress if it makes the action clearer and leaves the speech clear.
+
 ## Worked visual example
 
 **Scope.** This example illustrates a design decision. Use its reasoning to decide what evidence the present lesson needs. The current master script and brief determine the facts, requirements, and setting. Derive the treatment from the current beat. The assets, layout, motion, and outcome below apply to this example.
@@ -28,7 +32,9 @@ Identify the viewer title separately from any internal lesson ID. Give the maste
 
 List shared elements once. Give each its stable name/ID, what it represents, required appearance or states, and an identified asset or sufficiently concrete construction notes. Reuse approved assets if available. Define reusable treatments with enough detail to reproduce them, including durations or rules when timing affects the result.
 
-For a shared Remotion app, use the app's resource search before requesting new media. Read each shortlisted `resource.json` and check the item or selected excerpt when the record leaves a material question. Identify the selected resource ID, file hash and source time range when applicable. Record what needs custom work so the producer can resolve the assets during preflight. See [shared app asset preparation](../../remotion-video-producer/references/assets.md#media-in-a-shared-app).
+For a resource selection pilot, use the reviewed `resource-plan.md` before finalizing the timed board. Identify the selected resource by ID and name its entry cue and any changes for the lesson, such as text, crop, source range, placement, or sound behavior. Give construction directions for custom parts.
+
+For other shared-app runs, use the app's resource search before requesting new media. Read each shortlisted `resource.json` and check the item or selected excerpt when the record leaves a material question. Identify the selected resource ID, file hash and source time range when applicable. Record what needs custom work so the producer can resolve the assets during preflight. See [shared app asset preparation](../../remotion-video-producer/references/assets.md#media-in-a-shared-app).
 
 Use the following structure for each scene. Collapse fields that are already resolved by a shared rule or can be stated together.
 

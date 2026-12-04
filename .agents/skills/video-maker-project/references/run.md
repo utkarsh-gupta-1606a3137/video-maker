@@ -65,6 +65,17 @@ python3 <scripts>/check_inputs.py speech "<run-dir>/master.md" "<run-dir>/speech
 python3 <scripts>/check_inputs.py narration "<run-dir>/narration.wav" "<run-dir>/narration.timestamps.json"
 ```
 
+### Resource selection pilot
+
+Use this procedure when the user selects a shared-app run for the pilot. Record that choice in the run's `decisions.md` so a resumed run follows the same procedure.
+
+On resume, check the pilot before choosing the next stage from run-state status. If a board already exists, confirm its accepted artifacts include both the resource plan and its review. Check the verdict, plan digest, and current hashes of the selected files in the shared app. If the board predates the pilot or an input is missing or changed, reopen the board if it is still accepted and resolve the affected resource checks before using it. Keep the accepted upstream work that still applies.
+
+1. Draft the visual direction after timing analysis. Describe any material resource needs by beat or event.
+2. Use the [resource guide](stages/resource-selection/guide.md) to find and prepare resources. Save `resource-plan.md` in the run folder. Obtain a passing [resource review](team-review.md#review-the-resource-plan) before finalizing the board. A plan can conclude that the lesson needs only custom parts or no added resources.
+3. Complete the timed board using the reviewed resource IDs. Include `--artifact asset-resource-plan=resource-plan.md --artifact asset-resource-review=reviews/resource-selection.json` in the existing board candidate and accept commands. These board inputs track the reviewed files during resume and production.
+4. Use the usual board and production checks. When a selected item or a material part of its intended use changes, review the affected resource again and update the dependent board and production handoffs. Keep the accepted narration and timing analysis when they still apply.
+
 ## Local tools
 
 Run `./setup doctor` from the project root to check the installation and get its Vaani, render browser, and FFprobe paths. If dependencies are missing, consult the project README and run setup as applicable. Use absolute tool paths when working in a video folder.
@@ -115,7 +126,7 @@ For a new run, `./setup new` records the app in `remotion_dir` when configured, 
 
 ### Shared app
 
-Run `./setup composition "<run-dir>"` from the Video Maker project root. It prints the editable composition path and writes `remotion.json` in the run folder. Read the app's `AGENTS.md` and the relevant local Remotion skill. Run `./setup doctor --run-dir "<run-dir>"` to check the chosen folder and shared app separately. If app registration fails because of write access, request scoped access for registration and keep accepted upstream work. Use `./setup resources "<run-dir>" --type image <search-terms>` and the [asset instructions](stages/remotion-video-producer/references/assets.md) before selecting media.
+Run `./setup composition "<run-dir>"` from the Video Maker project root. It prints the editable composition path and writes `remotion.json` in the run folder. Read the app's `AGENTS.md` and the relevant local Remotion skill. Run `./setup doctor --run-dir "<run-dir>"` to check the chosen folder and shared app separately. If app registration fails because of write access, request scoped access for registration and keep accepted upstream work. For pilot runs, follow the [resource selection procedure](#resource-selection-pilot). For other shared runs, use `./setup resources "<run-dir>" --type image <search-terms>` and the [asset instructions](stages/remotion-video-producer/references/assets.md) before selecting media.
 
 Write the production manifest in the run folder. Keep the source and selected shared dependencies in the app. Copy the required media into the app's `public/` paths and verify each copy against the recorded hash. Use the saved composition ID in all Remotion commands.
 
