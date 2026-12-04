@@ -9,8 +9,9 @@ The main chat selects the current section and includes it in the [review assignm
 
 ## Script
 
-- **Evidence.** Exact master script, relevant original claims and conditions, and the spoken-export comparison result. Include all spoken spans and associated visual directions for a whole-script review.
-- **Check.** Assess first-listen flow, reasoning, qualifications, actor and action, analogy limits when applicable, useful visual evidence, and plain language. Read a demanding passage at speaking pace. In Hinglish, check natural phrasing with familiar technical terms. Flag production words in speech or a public title that contains an internal tracking label. Use the comparison result for exact export equality.
+- **Evidence.** Exact master script, audience and prior knowledge, viewer outcome, relevant original claims and conditions, and the spoken-export comparison result. Include all spoken spans and associated visual directions for a whole-script review. Include the applicable viewer checks and findings guidance from the [script review rubric](stages/educational-scriptwriter/references/script-review.md) in the assignment.
+- **Check.** Follow the explanation in order. Check the opening, whether each detail arrives in time, which line or cue gives each key term meaning, and whether the example supports the intended inference. Try a fresh case when the outcome requires applying a rule or making a choice. Check analogy mappings and limits where applicable. Read a demanding passage at speaking pace. In Hinglish, check natural phrasing with familiar technical terms. Flag production words in speech or a public title that contains an internal tracking label. Use the comparison result for exact export equality.
+- **Findings.** Use the existing JSON fields. Give the span or cue in `location`, show the specific gap in `evidence`, state the likely viewer misunderstanding in `effect`, and give a concrete revision and a result to check in `fix`.
 
 ## Narration
 
