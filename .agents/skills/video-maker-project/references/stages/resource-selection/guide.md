@@ -1,18 +1,38 @@
 # Resource selection and preparation
 
-Use this guide for a [shared-app resource pilot](../../run.md#resource-selection-pilot). The main chat prepares the resource plan after visual direction and before the timed storyboard. Use the brief, draft direction, relevant narration cues, and the run's Remotion binding.
+Use this guide for [resource selection in every new run](../../run.md#resource-selection-for-every-new-run). Read [Reuse first when building video scenes](../../reuse-first-production.md) for the decision order and worked examples. The main chat prepares the resource plan after visual direction and before the timed storyboard. Use the brief, draft direction, relevant narration cues, and the run's Remotion binding.
 
 ## Find and compare
 
-1. Decide where reuse could change the choice for the beat. Group repeated needs. Follow the brief's source instructions and the shared app's catalog rules. If a simple construction already serves the need or an optional cue adds little, record that decision and move on. When reuse could help, check the shared library, catalog, and relevant earlier lesson code. Search a suitable provider's catalog or the web if another candidate could help.
-2. Search for the exact behavior or material the beat needs, such as a multiline terminal panel, a packet arrow, or a short keypress. Examples of source types include Elements, components, templates, layouts, effects, transitions, images, short clips, fonts, sound effects, music, ambience, and source audio. From the shared app root, run a short query such as `npm run resources:find -- terminal` or `npm run resources:find -- --type sound-effect click`. The catalog matches all search terms. After an empty result, try a shorter query or synonym if it could turn up a useful choice. For local media, the Video Maker `./setup resources "<run-dir>" --type image <terms>` command can also record the search.
-3. Compare specific items where the choice matters. Keep the strongest options and say what each supplies, what needs adapting, and which one you recommend. Check whether it preserves the lesson's meaning, required copy, timing, and format. Prefer a reusable part when it saves work. Build the part or omit an optional cue when that serves the beat better. A plan can select zero items.
+Use the draft opening state and motion to check that a candidate has the parts and actions the scene needs. Check any condition the scene must preserve against the candidate's defaults, such as an automatic chime. For audio, use the [sound search and timing examples](../../reuse-first-production.md#plan-sound-by-event-or-section). Search by the sound named in the draft cue. Keep the selected file and source range under the event ID or section that the timed board will use.
+
+1. Use the Visual Director's draft cue decisions. Group repeated needs. Translate each need into search terms that describe the action, function, and feel, such as a direction marker for a lookup path, a persistent pending label, or a short soft tick. Return a proposed change to a cue's purpose or necessity to the Visual Director.
+2. Check relevant asset types and component capabilities in the shared library, catalog, and earlier lesson code. From the shared app root, start with one to three search words, such as `npm run resources:find -- row highlight` or filter by type with `npm run resources:find -- --type audio beep`. The catalog requires all terms to match. If a query returns zero, remove lesson-specific words or try a synonym. Check local code when it could help. A single broad zero match is insufficient evidence for a custom build. Use `./setup resources "<run-dir>" --type <type> <terms>` to record typed searches.
+3. Prefer a compatible existing part or a combination of existing pieces. Use authorized external sources for gaps. Try adapting the closest base. Apply the custom exception in the reuse standard before selecting a new build. Omit an optional cue when the director confirms that it adds little.
+
+**System diagrams.** When a beat shows a route, branch, handoff, or state change in a system, start with the category query `./setup resources "<run-dir>" --type component-library system diagram`. Then search for the individual actions. Compare the [make.pictures 2D diagram example](https://github.com/make-pictures/make-pictures-studio#-native-remotion-studio--stylelab--visual-kits-v300) with the closest local part. If you choose the technique, test it in `ResourceDemo` at the lesson's frame rate.
+
+## Find local Remocn components
+
+If the shared app has `resources/library/remocn/components.jsonl`, search it for a component that can do the action in the draft cue. For example, run `./setup resources "<run-dir>" --type component animated bar chart`. Open the result's `localPath` to check the installed source. Read the shared app's `remocn` skill and the result's upstream reference to confirm the props, timing, and dependencies. Test the selected component in `ResourceDemo` before you use it in a lesson.
+
+## Find motion guidance
+
+Read the relevant skill in the shared app's `.agents/skills/` folder when a draft cue needs one of these techniques. Record the skill and the technique you plan to use on that cue.
+
+| Skill | When to use it |
+| --- | --- |
+| `video-shotcraft` | Show a screenshot, a UI close-up, or a camera move that directs attention to a screen action. Open one shot recipe and check that it keeps the target and result visible. |
+| `stopmotion-video` | Use stop-motion timing or cut a music-led sequence to the beat. |
+| `cut-the-curve` | Continue a movement across a cut. Use the timing and easing examples as a reference for the Remotion implementation. |
+| `oversized-cursor` | Show which click causes a visible change in an interface. Use the cursor and click examples as a reference for the Remotion implementation. |
 
 ## Prepare the selected resource
 
 | Resource | Preparation |
 | --- | --- |
 | Local code or media | Use the existing library ID and revision. If an earlier lesson has a useful part, adapt it for the library before another lesson imports it. |
+| Installed Remocn component | Reuse the installed source. Use its catalog ID in the resource plan and enter its canonical source paths under `resources/library/remocn/` in the production manifest's `shared_inputs`. Include the shared files that the component uses. Keep changes for the lesson in its composition. |
 | Remotion Element | Follow the shared app's `remotion-elements` skill. For a page with an Element payload, run `npx remotion elements use <element-page-url> --composition <intake-id> --dry-run`. Inspect the target, changed files, dependencies, and media. Install into an intake composition and test the reusable part in `ResourceDemo`. Put the reusable source in `src/library/` before the lesson imports it. |
 | Registry component, template, layout, or package | Use the provider's supported registry command, package manager, or source download for the selected item. Use an intake location that can absorb changes to the project or its configuration. Keep the selected reusable code in `src/library/`. For a package, record its resolved version and shared entry point. |
 | Image, clip, or audio | Use the provider's supported download for the exact file. Check that the item terms cover the planned use and edits. Keep the original and `resource.json` under `resources/library/` according to the app catalog. Put the prepared render copy in `public/library/<resource-id>/<revision>/` and verify its hash. |
@@ -26,8 +46,10 @@ Keep original media intact. Put lesson-specific crop, trim, gain, text, color, p
 
 ## Write the resource plan
 
-Save `resource-plan.md` in the run folder. Identify the direction revision or draft source and timing basis. For each material need, identify the beat or event, its purpose, whether it is optional, and the decision. Record alternatives when they explain the decision. For a selected item, give its source, library ID, revision, exact local files and hashes, the planned adaptation, and any credit placement or source time range. For a local build, record what the board must specify. If no added resources serve the lesson, record that outcome and its reason.
+Use a row for each distinct character, prop, layout, motion pattern, or sound that materially serves the lesson. Include the closest part inspected and where it came from. For a custom choice, name the missing capability and the smallest part the producer must build. Arrange the board samples around the selected parts so the reviewer can judge the actual result.
+
+Save `resource-plan.md` in the run folder. Identify the direction revision or draft source and timing basis. For each material need, identify the beat or event, its purpose, whether it is optional, and the decision. Record alternatives when they explain the decision. For a selected item, give its source, library ID, revision, exact local files and hashes, the planned adaptation, and any credit placement or source time range. Record the purpose-led queries or code locations checked and the useful capabilities found or missing. For existing parts, give a usable ID or path and revision. For a combination, list the parts and how they fit together. For custom work, give the reason and the behavior the board must specify. For an omitted cue, explain why the beat still works. If no added resources serve the lesson, record that outcome and its reason.
 
 **Example.** A long `curl` command must stay readable during the narration. A steady terminal panel can serve this better than a simulator that changes the camera view. An optional keypress can mark a visible Enter event. Omit the cue if that action already reads clearly.
 
-Give the plan and the relevant preview or check evidence to the [resource reviewer](../../team-review.md#review-the-resource-plan). Finalize the timed storyboard after that review passes.
+Give the plan and relevant check evidence to the storyboard reviewer. For the pilot, obtain the [additional resource review](../../team-review.md#review-the-resource-plan) before finalizing the timed board.

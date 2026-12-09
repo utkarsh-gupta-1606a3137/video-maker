@@ -448,7 +448,7 @@ def resources(args):
     directory = args.run_dir.resolve()
     app, _ = load_binding(directory)
     command = ["node", "scripts/resources.mjs", "find", *args.terms]
-    if args.type:
+    if args.type is not None:
         command.extend(["--type", args.type])
     result = subprocess.run(command, cwd=app, capture_output=True, text=True)
     if result.returncode:
@@ -482,10 +482,10 @@ def main():
     shared = commands.add_parser("composition", help="create or find a run's composition in the shared app")
     shared.add_argument("run_dir", type=Path)
     shared.add_argument("--id", help="composition ID for a new binding")
-    search = commands.add_parser("resources", help="search the shared media catalog and record the result")
+    search = commands.add_parser("resources", help="search the shared resource catalog and record the result")
     search.add_argument("run_dir", type=Path)
     search.add_argument("terms", nargs="+", help="search terms")
-    search.add_argument("--type", choices=("image", "audio", "video"))
+    search.add_argument("--type", metavar="TYPE", help="filter by a type from the shared catalog")
     args = parser.parse_args(sys.argv[1:] or ["install"])
 
     try:

@@ -15,9 +15,13 @@ Identify the viewer title separately from any internal lesson ID. Give the maste
 | Shared look and motion | Specify typography, layout, color, recurring objects and motion rules in text. List exact text for recurring elements. |
 | Hardest moment | Describe the setup, trigger, result and unchanged state as written steps. Include the narration window and expected inference. |
 
-For a [resource selection pilot](../../../run.md#resource-selection-pilot), give the resource stage any material needs by beat or event. Use one line per distinct need and refer to it from other beats when useful. Record the purpose, behavior, cue or span, and any condition the resource must preserve. If the beat works either way, mark the cue as optional.
+Record each material cue before searching. Group repeated uses and refer to the same cue ID when useful.
 
-Example. At the visible Enter press, add an optional short, quiet keypress if it makes the action clearer and leaves the speech clear.
+`Scene (if assigned) and beat or event ID | narration anchor and visible trigger (or play range) | intended effect on the viewer | cue type | placement or duration | required or optional | constraints`
+
+Use the exact spoken anchor when available. Types include a reveal, connector, highlight, label, pending state, motion, or sound. State which evidence must stay visible and which speech must stay clear. Mark a cue optional if the beat preserves its meaning without it. Give these decisions to [resource selection](../../../run.md#resource-selection-for-every-new-run).
+
+Use the [sound examples](../../../reuse-first-production.md#plan-sound-by-event-or-section) to record the audible character, trigger, duration, and mix intent before searching. A response's motion can carry a soft whoosh. A sensor flash can carry a brief beep on that same event. Give music and ambience a section, entry, exit and speech priority, or record a decision to use narration alone.
 
 ## Worked visual example
 
@@ -32,26 +36,36 @@ Example. At the visible Enter press, add an optional short, quiet keypress if it
 
 List shared elements once. Give each its stable name/ID, what it represents, required appearance or states, and an identified asset or sufficiently concrete construction notes. Reuse approved assets if available. Define reusable treatments with enough detail to reproduce them, including durations or rules when timing affects the result.
 
-For a resource selection pilot, use the reviewed `resource-plan.md` before finalizing the timed board. Identify the selected resource by ID and name its entry cue and any changes for the lesson, such as text, crop, source range, placement, or sound behavior. Give construction directions for custom parts.
+Bind each chosen cue to its event ID, narration anchor or visible trigger, and planned start and end or duration. Specify its target or placement, the visible or audible result, and what stays visible or audible during and after the cue. Give a selected reference or construction recipe. For sound, specify the intended level or mix behavior relative to narration. Record a meaningful omission and its reason. Resolve all required cues before production. Mark any scene with an unresolved required cue as partial.
 
-For other shared-app runs, use the app's resource search before requesting new media. Read each shortlisted `resource.json` and check the item or selected excerpt when the record leaves a material question. Identify the selected resource ID, file hash and source time range when applicable. Record what needs custom work so the producer can resolve the assets during preflight. See [shared app asset preparation](../../remotion-video-producer/references/assets.md#media-in-a-shared-app).
+Use `resource-plan.md` before finalizing every new timed board. Identify each selected resource by ID, its entry cue, and changes such as text, crop, source range, placement, or sound behavior. For sound, use the same event ID as its visible trigger or an explicit timed section. Give construction directions for custom exceptions. See [shared app asset preparation](../../remotion-video-producer/references/assets.md#media-in-a-shared-app).
 
-Use the following structure for each scene. Collapse fields that are already resolved by a shared rule or can be stated together.
+Use the following structure for each scene. Keep the scene's opening state, timed motion, and sound easy to find. A shared scene or sound rule can cover several scenes. Use `Must preserve` when a build choice could change the lesson, such as a count that must stay fixed or a sensor that must stay silent.
 
 ```text
 S02 | 05.20–09.80 s | B02.N01–N03 | <teaching purpose>
 Entry | <shot/layout, visible elements, opening states, focus>
-E01 | <source cue or visual dependency> | <planned time or offset + duration>
+Motion E01 | <source cue or visual dependency> | <planned time or offset + duration>
     <element, visible action, end state, and any concurrent behavior>
-E02 | <next event or hold, with its end condition>
+Motion E02 | <next event or hold, with its end condition>
+Sound | <event ID or section and timing, selected sound, level under narration, or narration alone>
+Must preserve | <condition, unchanged state, or specific omission that protects meaning, if applicable>
 Copy | <literal copy where not already specified>
 Exit | <last visible state, transition, what carries forward or resets>
 Issue | <owner · span> — <viewer consequence>. <evidence>. <correction or decision needed>
 ```
 
+**Classroom example.** Entry shows a person, two doorway sensors, and a display of 11. Motion event `E01` makes the first sensor flash as the person approaches. The sound line puts one soft beep at the start of `E01`. The `Must preserve` line says that the second sensor stays dark and silent when the person turns back. The display stays at 11 through the exit.
+
 Scene bounds and action times refer to the final recording's global clock. Use an explicit start/end or a resolvable anchor with offset and duration. Assign relevant speech intervals to scenes. Show what stays visible through the next related line or transition. Record the purpose and length of any intentional silent beat. An ASR estimate supports synchronization within its limits. A director's chosen visual time is a design decision and should be presented as such even when it coincides with an estimated word time. If no safe timing can be chosen, identify the affected item and leave its time open. One missing endpoint need not stop a scene with a usable broader anchor.
 
 Describe motion through observable changes. Give direction, target or path where it affects the explanation. Name the state that continues and when it ends. Include intended camera changes, layers or exact placement where they change meaning, focus or fidelity to the look. Give an intended sound treatment and reference or construction direction when it matters. Tie sound cues to the same named event as the visual. Final mixing belongs to production.
+
+## Show a code operation
+
+For code that the narration explains, specify the exact line or keyword and its visible operand, the starting state, and the result. In the timed storyboard, identify the spoken phrase that cues each focus change or action. Show the relevant code fragment and direct the viewer to the exact cell, value, object, or state it acts on. Use a clear reveal, brief focus cue, or connector as needed. Show the operation and its result on their respective phrases when the narration separates them. Keep the result in view long enough for the viewer to follow the next operation.
+
+For a comparison that changes one clause, keep the other inputs fixed. If the narration moves a predicate and later explains the result, move the predicate on the first phrase and change the affected rows on the second. Check both moments. A whole listing or a broad highlight leaves the viewer without a target when several lines or values compete.
 
 ### Example excerpt (invented times)
 

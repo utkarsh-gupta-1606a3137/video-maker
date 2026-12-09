@@ -59,6 +59,8 @@ See [the fan controller example](references/learnings/fan-controller.md).
 
 ## Give the viewer time inside the explanation
 
+When a fix feels rushed at a comfortable speaking pace, test the reasoning first. Can a learner predict the failure from the setup? Show the decision that causes it. Replay the case with the fix and explain why the next decision or result changes. When switching examples, say which idea carries over. Close by returning to the opening question and let the learner predict the answer before revealing it.
+
 **Status and scope.** Trial from the BE-201 REST API rebuild for comparable
 English technical lessons. The underlying pacing diagnosis can inform other
 languages, with a speaking-rate reference appropriate to the language and voice.

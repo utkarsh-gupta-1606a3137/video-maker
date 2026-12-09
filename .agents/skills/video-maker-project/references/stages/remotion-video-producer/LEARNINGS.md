@@ -21,3 +21,7 @@ continuous and discuss any proposed speech changes with the manager. Avoid
 automatically adding silence at scene boundaries.
 
 **Check.** Compare a demanding sequence in the React source and frame plan with the written board. Check its trigger, resulting state, cue, and hold. Run the automated manifest and export checks. Leave actual playback assessment to the user.
+
+## Cue a meaningful value before it changes
+
+When several parts of a scene can change, identify the one detail the viewer needs for the next spoken point. Ease the old value’s text into an accent color just before the change. Keep the new value in that color long enough to read, then restore its usual color. Choose a readable accent for the actual background. Keep routine titles, recaps and unrelated text in their normal style. Check the target in the encoded video before, during and after the change.

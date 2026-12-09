@@ -55,8 +55,8 @@ The main chat performs each stage and prepares evidence for its [review checklis
 | `script` | Use the [scriptwriter guide](stages/educational-scriptwriter/guide.md). Write the master and export the spoken spans. Record effective narration settings before approval. Verify the spoken export and obtain script review before synthesis. | `master`, `speech`, `speech-settings` |
 | `narration` | Generate the WAV and word timestamps. Check identity and timing bounds. Provide written review evidence and record open playback questions. | `audio`, `timestamps`, `vaani-job` |
 | `analysis` | Use the [timing guide](stages/narration-analyzer/guide.md). Map the approved script to the recording. Check material occurrences, boundaries and uncertainty with the timing reviewer. | `analysis` |
-| `board` | Use the [visual director guide](stages/visual-director/guide.md). Resolve screen copy, actions, continuity and timings with the storyboard reviewer. | `board`, plus required source assets |
-| `production` | Use the [Remotion producer guide](stages/remotion-video-producer/guide.md). Run preflight. Build and verify the independent screen-content review before export. Validate the MP4. Give the export to the user for playback. | `project`, `manifest`, `mp4` |
+| `board` | Use the Visual Director's [timed storyboard format](stages/visual-director/references/handoff.md#pass-2-timed-storyboard). Review scene states, timed motion, sound, and any conditions the build must preserve. Check the resource plan and screen copy. | `board`, `asset-resource-plan`, `asset-visual-samples`, and required source assets |
+| `production` | Use the [Remotion producer guide](stages/remotion-video-producer/guide.md). Run preflight. Build and verify the independent screen-content review before export. Validate the MP4. Give the export to the user for playback. | `project`, `manifest`, `visual-evidence`, `mp4` |
 
 Run the compact input checks from the selected run-state helper's scripts directory. Use the reports as evidence for script and narration reviews.
 
@@ -65,14 +65,22 @@ python3 <scripts>/check_inputs.py speech "<run-dir>/master.md" "<run-dir>/speech
 python3 <scripts>/check_inputs.py narration "<run-dir>/narration.wav" "<run-dir>/narration.timestamps.json"
 ```
 
+### Resource selection for every new run
+
+1. Decide what the viewer needs to see and hear before you search. Read [Reuse first when building video scenes](reuse-first-production.md), including its sound planning examples, and the [resource guide](stages/resource-selection/guide.md).
+2. Save `resource-plan.md` before you finalize the storyboard. Record selected parts, planned edits, and evidence for custom exceptions. Include the plan in the board candidate and acceptance with `--artifact asset-resource-plan=resource-plan.md`. Give it to the existing storyboard reviewer.
+3. Before building, confirm that the prepared assets match the plan. Include the reuse decisions and any reusable parts added to the library in the existing production review. Recheck changed selections if they affect the board or production.
+
+Earlier accepted boards remain valid under their original requirements. When revising a scene or starting new asset work, apply the reuse standard to the work in scope.
+
 ### Resource selection pilot
 
-Use this procedure when the user selects a shared-app run for the pilot. Record that choice in the run's `decisions.md` so a resumed run follows the same procedure.
+To opt in on a shared-app run, ask to “Use the resource selection pilot for this shared-app run” with `$video-maker-project` or `$video-maker`. Record the user's choice in `decisions.md` for resume. The pilot is off by default. In every workflow, make the Visual Director's cue decisions before asset search.
 
 On resume, check the pilot before choosing the next stage from run-state status. If a board already exists, confirm its accepted artifacts include both the resource plan and its review. Check the verdict, plan digest, and current hashes of the selected files in the shared app. If the board predates the pilot or an input is missing or changed, reopen the board if it is still accepted and resolve the affected resource checks before using it. Keep the accepted upstream work that still applies.
 
-1. Draft the visual direction after timing analysis. Describe any material resource needs by beat or event.
-2. Use the [resource guide](stages/resource-selection/guide.md) to find and prepare resources. Save `resource-plan.md` in the run folder. Obtain a passing [resource review](team-review.md#review-the-resource-plan) before finalizing the board. A plan can conclude that the lesson needs only custom parts or no added resources.
+1. Draft the visual direction after timing analysis. Use the [Visual Director handoff](stages/visual-director/references/handoff.md#pass-1-visual-direction) to record the cue decisions and material resource needs before searching.
+2. Use the [resource guide](stages/resource-selection/guide.md) to find and prepare resources. Save `resource-plan.md` in the run folder. Obtain a passing [resource review](team-review.md#review-the-resource-plan) before finalizing the board. Record any custom exceptions or a justified decision to omit an optional cue.
 3. Complete the timed board using the reviewed resource IDs. Include `--artifact asset-resource-plan=resource-plan.md --artifact asset-resource-review=reviews/resource-selection.json` in the existing board candidate and accept commands. These board inputs track the reviewed files during resume and production.
 4. Use the usual board and production checks. When a selected item or a material part of its intended use changes, review the affected resource again and update the dependent board and production handoffs. Keep the accepted narration and timing analysis when they still apply.
 
@@ -126,14 +134,14 @@ For a new run, `./setup new` records the app in `remotion_dir` when configured, 
 
 ### Shared app
 
-Run `./setup composition "<run-dir>"` from the Video Maker project root. It prints the editable composition path and writes `remotion.json` in the run folder. Read the app's `AGENTS.md` and the relevant local Remotion skill. Run `./setup doctor --run-dir "<run-dir>"` to check the chosen folder and shared app separately. If app registration fails because of write access, request scoped access for registration and keep accepted upstream work. For pilot runs, follow the [resource selection procedure](#resource-selection-pilot). For other shared runs, use `./setup resources "<run-dir>" --type image <search-terms>` and the [asset instructions](stages/remotion-video-producer/references/assets.md) before selecting media.
+Run `./setup composition "<run-dir>"` from the Video Maker project root. It prints the editable composition path and writes `remotion.json` in the run folder. Read the app's `AGENTS.md` and the relevant local Remotion skill. Run `./setup doctor --run-dir "<run-dir>"` to check the chosen folder and shared app separately. If app registration fails because of write access, request scoped access for registration and keep accepted upstream work. Follow [resource selection for every new run](#resource-selection-for-every-new-run). Use `./setup resources "<run-dir>" --type <resource-type> <search-terms>` and the [asset instructions](stages/remotion-video-producer/references/assets.md) before choosing resources.
 
 Write the production manifest in the run folder. Keep the source and selected shared dependencies in the app. Copy the required media into the app's `public/` paths and verify each copy against the recorded hash. Use the saved composition ID in all Remotion commands.
 
 ```bash
 # From the Remotion app root
 npm run studio
-npm run render -- "<composition-id>" "<run-dir>/exports/<video>.mp4" --browser-executable "<browser>"
+# Use the managed export command below for a deliverable MP4.
 
 # From the Video Maker project root
 python3 "<skill>/scripts/check_production.py" "<run-dir>/production.json" --shared --ffprobe "<ffprobe>"
@@ -143,26 +151,37 @@ python3 "<skill>/scripts/check_production.py" "<run-dir>/production.json" --shar
 Run the first validator command before building. Before export, fingerprint the built project and manifest with `candidate <run-dir> production` and obtain the passing screen-content review. Use a new output path for a new revision unless the user requests replacement. After the export check, use the following artifact arguments when accepting production.
 
 ```bash
---artifact project=remotion.json --artifact manifest=production.json --artifact mp4=exports/<video>.mp4 --review reviews/production.json
+--artifact project=remotion.json --artifact manifest=production.json --artifact visual-evidence=checks/build-frames --artifact mp4=exports/<video>.mp4 --review reviews/production.json
 ```
 
 ### Standalone project
 
 For a new standalone project, run `./setup scaffold "<run-dir>"` from the project root. This copies the pinned starter to `remotion-project/`. Export from the editable project. Use the [production validator](../scripts/check_production.py) for standalone preflight and export checks.
 
-```bash
-npm run render -- Video "out/<video>.mp4" --browser-executable "<browser>"
-```
+Use the [managed export command](#managed-export) for the deliverable MP4.
 
 Run the validator from the editable project:
 
 ```bash
-python3 "<skill>/scripts/check_production.py" production.json --ffprobe "<ffprobe>" --check-export "out/<video>.mp4"
+python3 "<skill>/scripts/check_production.py" production.json --ffprobe "<ffprobe>" --export-root "<run-dir>" --check-export "exports/<video>.mp4"
 ```
 
-Use the real composition ID if it differs from the starter's `Video`. If the render browser reports a macOS Mach port permission error, retry the scoped render command with local execution approval when available. The validator checks an MP4 inside the Remotion project. After it passes, place the validated file in the run's `exports/` folder and accept that copy. Preserve earlier exports when delivering a new revision unless the user requests replacement.
+Use the real composition ID if it differs from the starter's `Video`. If the render browser reports a macOS Mach port permission error, retry the scoped render command with local execution approval when available. The validator checks the MP4 in the run's `exports/` folder. Accept that file after validation. Preserve earlier exports when delivering a new revision unless the user requests replacement.
 
 Use the built editable directory as `project` and its `production.json` as `manifest` for the screen-review candidate and production acceptance. Store review files outside the editable project.
+
+## Managed export
+
+For a new run, include `--artifact asset-visual-samples=checks/board-frames` in the board candidate and acceptance. Follow the [rendered scene review](team-review.md#review-rendered-scenes). Use these same three source artifacts for the production candidate, managed export, and production acceptance. Add the MP4 artifact only when accepting production.
+
+```bash
+python3 -B <scripts>/managed_export.py "<run-dir>" \
+  --artifact project=remotion.json --artifact manifest=production.json \
+  --artifact visual-evidence=checks/build-frames --review reviews/production.json \
+  --output exports/<video>.mp4 --browser-executable "<browser>"
+```
+
+For a standalone run, set the project to the editable directory and the manifest to its `production.json`. Supply `--composition` if its ID differs from `Video`. Use the project helper for a shared Remotion run and the installed helper for an installed standalone run. Use the media validator on the rendered MP4 before acceptance and delivery.
 
 ## Changes after acceptance
 

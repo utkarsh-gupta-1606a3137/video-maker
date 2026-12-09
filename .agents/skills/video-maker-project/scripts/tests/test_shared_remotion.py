@@ -129,6 +129,23 @@ class SharedRemotionTests(unittest.TestCase):
         ], "test")
         return run, state, manifest
 
+    def test_resource_search_forwards_and_records_external_media_type(self):
+        run = self.base / "sound-run"
+        put_json(run, BINDING, {"schema_version": 1, "app_dir": str(self.app), "composition_id": "Alpha"})
+        put(self.app, "scripts/resources.mjs", """
+import assert from "node:assert/strict";
+assert.deepEqual(process.argv.slice(2), ["find", "ambient music", "--type", "media-source"]);
+console.log(JSON.stringify({id: "ambient-source", type: "media-source"}));
+""")
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "setup"), "resources", str(run), "--type", "media-source", "ambient music"],
+            capture_output=True, text=True, check=True,
+        )
+        self.assertEqual(json.loads(result.stdout)["id"], "ambient-source")
+        self.assertEqual(json.loads((run / "resource-search.jsonl").read_text()), {
+            "terms": ["ambient music"], "type": "media-source", "matches": ["ambient-source"],
+        })
+
     def test_shared_review_covers_the_imported_screen_source(self):
         run, state, _ = self.shared_run("Alpha")
         source = ["project=remotion.json", "manifest=production.json"]
@@ -167,6 +184,28 @@ class SharedRemotionTests(unittest.TestCase):
         put(self.app, "src/library/common.jsx", "export const shared = false;")
         self.assertEqual(status(alpha, alpha_state), "stale")
         self.assertEqual(status(beta, beta_state), "stale")
+
+    def test_remocn_source_is_validated_and_tracked(self):
+        run, state, manifest = self.shared_run("Alpha")
+        source = "resources/library/remocn/components/remocn/example.tsx"
+        component = put(self.app, source, "export const label = 'First';")
+        manifest["shared_inputs"].append(source)
+        manifest_path = put_json(run, "production.json", manifest)
+        with contextlib.redirect_stdout(io.StringIO()):
+            check_production(manifest_path, "unused", None, shared_mode=True)
+
+        fields = ["project=remotion.json", "manifest=production.json"]
+        original = stage_candidate(run, state, "production", fields, before_export=True)
+        component.write_text("export const label = 'Second';", encoding="utf-8")
+        updated = stage_candidate(run, state, "production", fields, before_export=True)
+        self.assertNotEqual(original, updated)
+
+        alias = self.app / "src/library/remocn"
+        alias.symlink_to(self.app / "resources/library/remocn", target_is_directory=True)
+        manifest["shared_inputs"][-1] = "src/library/remocn/components/remocn/example.tsx"
+        put_json(run, "production.json", manifest)
+        with self.assertRaisesRegex(ValueError, "must not traverse a symlink"):
+            check_production(manifest_path, "unused", None, shared_mode=True)
 
     def test_shared_validator_checks_paths_and_source_ranges(self):
         run, _, manifest = self.shared_run("Alpha")

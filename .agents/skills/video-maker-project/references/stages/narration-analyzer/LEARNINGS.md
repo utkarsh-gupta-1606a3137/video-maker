@@ -23,3 +23,7 @@ evidence or listening explicitly. Keep the current delivery and playback clock
 in the handoff so the independent reviewer can locate each issue.
 
 **Review condition.** The reviewer checks the transcript, time evidence, and documented gaps for a demanding passage. Record any actual delivery questions for user playback.
+
+## Time the decision and its result
+
+When a spoken passage explains a change, identify the phrase that names the action and the phrase that explains its result. Give the storyboard author both times. Mark where a viewer must shift attention before a value changes. Keep the accepted speech timing and flag any passage that skips the reason for the result.

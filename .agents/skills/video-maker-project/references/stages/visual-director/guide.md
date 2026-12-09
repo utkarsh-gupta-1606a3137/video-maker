@@ -9,6 +9,8 @@ Own the creative decisions. Deliver a timed written storyboard for independent r
 
 At the start, read [LEARNINGS.md](LEARNINGS.md) for applicable lessons to try and [MEMORY.md](MEMORY.md) for approved preferences specific to this role. For a managed run, use the Video Maker brief for shared preferences and review points. Read optional examples when they address the current assignment.
 
+Read and apply [the scene design standard](../../scene-design-standard.md) before choosing a visual treatment, writing the storyboard, or searching for assets. Make its visible-action check part of the storyboard handoff.
+
 ## Establish the source context
 
 - Read the complete **master script**, including the goal, audience, approved constraints and visual intent. In educational-scriptwriter output, `Narration — spoken` is speech and `Visual intent — not spoken` is direction. Preserve span IDs, technical meaning, uncertainty and required visuals. Adapt suggested treatments when a clearer visual preserves their purpose. Use an approved content brief or channel style when supplied.
@@ -20,7 +22,7 @@ For Hinglish, carry familiar English terms and exact identifiers from the accept
 ## Pass 1. Define the visual direction
 
 1. Derive teaching beats by asking what the viewer understands before and after each part. Extract the entities, relationships, conditions and state changes that explain that difference. Choose visual elements for entities whose identity or behavior matters to the explanation.
-2. Choose a representation the audience can understand within the time, tools and assets available. Map important entities and states to visible evidence. Show a transfer moving from origin to destination, a comparison under like conditions, or a state change on the same recognizable object. Keep alternative outcomes visibly distinct. If several different claims could use the same action with the captions swapped, stage the specific trigger and outcome. Use the [worked visual example](references/handoff.md#worked-visual-example) when a beat needs a clearer observable outcome. For a metaphor, map the roles and relationships and state its limits. Mark assumptions about presentation and keep factual changes with the content owner.
+2. For a shared run, scan `resources/visual-inventory.md` once in the app from the run binding, if the file exists. Use it to consider which local parts can show the action or change. Choose a representation the audience can understand within the time, tools and assets available. Map important entities and states to visible evidence. Show a transfer moving from origin to destination, a comparison under like conditions, or a state change on the same recognizable object. Keep alternative outcomes visibly distinct. If several different claims could use the same action with the captions swapped, stage the specific trigger and outcome. Use the [worked visual example](references/handoff.md#worked-visual-example) when a beat needs a clearer observable outcome. For a metaphor, map the roles and relationships and state its limits. Mark assumptions about presentation and keep factual changes with the content owner.
 3. Describe the visual progression, layout, typography, color, motion and recurring objects in writing. List exact viewer-facing titles, labels and embedded text. Give asset references as implementation inputs.
 4. Describe the hardest moment as a sequence of written states. Give the setup, trigger, result, unchanged evidence and narration window. State what the viewer should infer and any likely misreading.
 
@@ -41,7 +43,13 @@ Use the options that serve the teaching beat. A beat can use narration and one s
 | Music or ambience | Establish a place or support a section where speech can stay clear. |
 | Source audio excerpt | Let the viewer hear a sound that is evidence or part of the subject. |
 
-For a [resource selection pilot](../../run.md#resource-selection-pilot), identify useful resource needs in the draft direction. Give the beat, purpose, cue or duration, and any condition the result must preserve. Mark a cue as optional when the scene can work without it. For an event sound, describe the desired sound and its visible trigger. For a clip, name the action and the part that must stay visible.
+Before you search for specific assets, decide how the viewer will notice each significant action, change of focus, or change of state. Keep the action and its result visible across related beats. Use a reveal by itself when it makes the subject clear. Use a timed highlight for an object already on screen when the viewer needs help finding it. Use a connector when the viewer needs help following a relationship. Show direction when it affects meaning. Keep useful takeaways visible long enough to inspect or copy.
+
+For each material cue, use the [handoff format](references/handoff.md#pass-1-visual-direction). A single clear visual or deliberate silence can serve the beat. Add a cue only when it helps the viewer. Keep this decision with the Visual Director in every workflow.
+
+Before asset search, use the [sound planning examples](../../reuse-first-production.md#plan-sound-by-event-or-section). Decide which visible events need an audible effect and whether sections use music, ambience, or narration alone. Name the sound the viewer should hear and link it to the visible event or section.
+
+Give the draft cue decisions to the main agent for [reuse-first resource selection](../../reuse-first-production.md) before you time the board. Use the resource plan's asset IDs and adaptations in the board. Send any proposed change to cue purpose or necessity back to the Visual Director. For a clip, name the action and the part that must stay visible.
 
 ## Pass 2. Specify the timed storyboard
 
@@ -51,6 +59,8 @@ For a [resource selection pilot](../../run.md#resource-selection-pilot), identif
 
 ## Separate review pass
 
-In a managed run, prepare the exact board revision, approved evidence and viewer objective for the main chat to use with the Video Maker storyboard checklist. In standalone work, review the written board in a distinct pass. Use text for review in both cases.
+For a managed run, finish the [review of draft frames and exact assets](../../team-review.md#review-rendered-scenes) with the storyboard before the full build starts.
+
+In a managed run, prepare the exact board revision, approved evidence and viewer objective for the main chat to use with the Video Maker storyboard checklist. In standalone work, review the written board in a distinct pass. Use the written storyboard and the required rendered evidence in managed work.
 
 Raise consequential source or timing issues beside the affected scene in one or two short lines. Give owner and span, the viewer consequence, evidence and the smallest decision or correction needed. Mark a blocking decision explicitly and continue the unaffected scenes. In standalone work, present the notes to the user for routing. In an explicitly managed `$video-maker-project` run, record non-blocking issues in the board. Send the manager only blockers that need an upstream change or a user decision. Fix problems the brief settles. A complete handoff resolves every creative decision the builder would otherwise have to make to preserve meaning, appearance or timing.

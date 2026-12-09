@@ -4,7 +4,7 @@ An asset can be a supplied file or a layer you construct from the board. The pro
 
 | What the storyboard calls for | What to use or prepare |
 |---|---|
-| A diagram, simple UI, or stylized scenery | Draw the specified forms as React/HTML/CSS or SVG. Keep independently animated shapes in their own elements or SVG groups. Match the style frame’s palette, silhouettes, scale, line weight and visual hierarchy. |
+| A diagram, simple UI, or stylized scenery | Assemble the approved components and editable shapes. Build a missing part only when the resource plan records the fit gap. Keep independently animated shapes in their own elements or SVG groups. Match the style frame’s palette, silhouettes, scale, line weight and visual hierarchy. |
 | A photographic background or rich painted scene | Use a matching approved still or clip as local media. A single still can support a fixed view or an overall pan or zoom when specified. Check the crop and spare image area at both ends. |
 | Parallax, occlusion or a character moving through scenery | Use clean separable layers with the right transparency and front-to-back order. Prepare usable layers from approved art when extraction is feasible. A moving foreground may reveal hidden background, which needs a clean layer underneath. |
 | Character movement | A separate cutout can translate, rotate or scale. A walk, gesture or expression change needs corresponding poses, editable parts, a sprite sequence or appropriate animated media. |
@@ -16,9 +16,9 @@ A style frame establishes what a shot should look like. Use it directly on scree
 
 ## Media in a shared app
 
-For a [resource selection pilot](../../../run.md#resource-selection-pilot), use the accepted resource plan and the exact library revisions it names. Apply the crop, trim, placement, text, and sound treatment from the board. Check the render copy against the plan. Send any material substitution or change in intended use back through the affected resource and storyboard checks. Use the steps below for other shared-app runs.
+For a [managed run](../../../run.md#resource-selection-for-every-new-run), use the accepted resource plan and the exact library revisions it names. Apply the crop, trim, placement, text, and sound treatment from the board. Check the render copy against the plan. Send any material substitution or change in intended use back through the affected resource and storyboard checks.
 
-1. Before you fetch external media, run `./setup resources "<run-dir>" --type audio calm keys` from Video Maker. The command records the query and matching resource IDs in the run's `resource-search.jsonl`. Search for relevant candidates for the scene.
+1. When the plan needs a replacement, start with the local catalog. For example, run `./setup resources "<run-dir>" --type audio beep` from Video Maker for a short sensor tone. The command records the query and matching resource IDs in the run's `resource-search.jsonl`.
 2. Open the `resource.json` records for the relevant results. Check the description, rights, file hash and source segments. Open the actual file or a short preview when a material detail about the action, sound, crop or timing is still open.
 3. Prepare the selected media for the render. Use `public/videos/<composition-id>/` for narration and other media for one video. Use `public/library/<resource-id>/<revision>/` for reused media.
 4. Record the resource ID, SHA-256 digest and source time range when applicable. See the [production manifest fields](preflight.md#shared-app-fields).

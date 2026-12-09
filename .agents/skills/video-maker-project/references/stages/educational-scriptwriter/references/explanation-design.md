@@ -32,6 +32,36 @@ Use a simple diagram, time sequence, or small set of values when it makes a hard
 
 **Example.** If the goal is to explain why the scheduling choice can change, use one free worker and three waiting jobs. Show the oldest job going first under first in, first out (FIFO). Now make that job a ten-minute report and show two one-second jobs waiting behind it. Explain why a rule that picks the shortest waiting job first would reduce the short jobs' wait in this example. Then make the report due in exactly ten minutes. Ask which job to start if meeting the report's deadline is the goal. State or show any assumptions the answer depends on, such as the estimated run times and when the deadline starts. If the lesson instead asks how to apply FIFO, use the same queue to demonstrate the steps and show which job is next.
 
+## Open a system design lesson with a problem to solve
+
+Use this structure when the viewer must design a system or choose its behavior. The viewer is the engineer. A person in the example can make the problem visible. Bring the narration back to the decision the viewer's system must make.
+
+1. Give the viewer a concrete design requirement and a small case that tests it. Ask how they would make the system meet the requirement. The question gives them a reason to follow the explanation.
+2. Show the consequence of a tempting simple approach. Use the same case so the viewer can see exactly what the system cannot decide or what goes wrong. This makes the missing capability clear before you name a solution.
+3. Introduce an approach that supplies that capability. Show what new evidence or behavior changes the result. If the source includes alternatives, compare them against the same requirement. Change one condition to show a limit or when the choice changes.
+
+Keep the situation focused on designing the system. Use an incident trace or a log investigation when the viewer's task is to diagnose existing behavior. For a new lesson, build the puzzle from its own source. Use the example below to study the reasoning and sequence.
+
+### Worked example. A classroom occupancy counter
+
+**Design requirement.** Show the number of people in a classroom. Count a person only after they pass fully through the door. Assume that one person passes at a time.
+
+**What the narration can sound like**
+
+> आप classroom की occupancy दिखाने वाला counter बना रहे हैं। अभी अंदर 11 लोग हैं। Door पर लगा sensor बताता है कि कोई उसके सामने से गुज़रा। अब display पर 12 दिखाएँ या 10? आपका counter कैसे तय करेगा कि वह व्यक्ति अंदर आया या बाहर गया?
+>
+> हर signal पर एक जोड़ देंगे, तो बाहर जाने पर भी count बढ़ेगा। एक ही sensor दोनों directions में वही signal देता है। हमें ये पता करना है कि व्यक्ति door के किस तरफ़ से आया।
+>
+> Door के बाहर एक sensor रखते हैं और अंदर एक। पूरा crossing हो, तो order देखिए। बाहर वाला पहले trigger हुआ, फिर अंदर वाला। व्यक्ति अंदर आया है, इसलिए 11 से 12। अंदर वाला पहले trigger हुआ, फिर बाहर वाला, तो 11 से 10। अब कोई पहले sensor तक आकर वापस चला जाए, तो दूसरा sensor trigger नहीं होगा। Count वहीं रहेगा।
+
+**Why the example works.** The viewer has a concrete decision before the solution appears. The starting count stays the same while the direction changes, so the order of the signals explains the different results. The incomplete crossing tests the rule with one small change. A paired visual cue can show the person, the order in which the sensors trigger, and the change on the display.
+
+## Explain what the code does
+
+When the code is the subject, plan the explanation around one concrete input and its result. For each line, keyword, or operator that changes the behavior the viewer needs to understand, identify the exact code, what it does, what it acts on, and the result or decision it causes. Name those parts in the narration before the next operation needs them. Use ordinary words and keep precise code terms. Group adjacent tokens when they form one operation. Explain punctuation or boilerplate when it affects the lesson.
+
+In the paired visual intent, name the code fragment, the exact input or state to show, and the change to show on the spoken phrase. For example, for `WHERE p.status = 'completed'`, pair the comparison with the actual status cell. Show `NULL → UNKNOWN` for one row and `failed → FALSE` for another, then show each row leave the result when the narration reaches that outcome. A complete code listing can be a reference after the walkthrough.
+
 ## Sources
 
 - The viewer outcomes and the methods for teaching them draw on Ruth Colvin Clark's content types. The short-video structures above are applications of those ideas. [Developing Technical Training, Part Two](https://www.oreilly.com/library/view/developing-technical-training/9780787988463/pt02.html)

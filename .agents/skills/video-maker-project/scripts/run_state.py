@@ -12,7 +12,7 @@ import subprocess
 import sys
 import tempfile
 
-from review_evidence import candidate_id, verify_review
+from review_evidence import candidate_id, preview_frames, verify_review
 from narration_provenance import verify_job, verify_settings
 
 from shared_remotion import (
@@ -22,6 +22,7 @@ from shared_remotion import (
 
 STATE = "run-state.json"
 LOCK = ".run-state.lock"
+VISUAL_EVIDENCE = {"board": "asset-visual-samples", "production": "visual-evidence"}
 OUTPUTS = {
     "brief": ("brief", "source"),
     "script": ("master", "speech", "speech-settings"),
@@ -177,7 +178,7 @@ def fingerprint(run_dir, role, given_path):
             digest = digest_tree(path, project=True)
         else:
             raise ValueError("project must be a directory containing package.json")
-    elif role.startswith("asset-") and path.is_dir():
+    elif (role.startswith("asset-") or role == "visual-evidence") and path.is_dir():
         digest = digest_tree(path, project=False)
     elif path.is_file() and path.stat().st_size:
         digest = digest_file(path)
@@ -248,16 +249,21 @@ def stage_candidate(run_dir, state, stage, specifications, *, before_export=Fals
     if missing:
         raise ValueError(f"{stage} needs accepted inputs: {', '.join(sorted(missing))}")
 
+    visual_role = VISUAL_EVIDENCE.get(stage)
     paths = {}
     for specification in specifications:
         role, separator, path = specification.partition("=")
         if not separator or not path or role in paths:
             raise ValueError(f"expected a unique ROLE=PATH argument: {specification}")
         is_asset = stage == "board" and re.fullmatch(r"asset-[a-z0-9][a-z0-9-]*", role)
-        if role not in OUTPUTS[stage] and not is_asset:
+        if role not in OUTPUTS[stage] and not is_asset and role != visual_role:
             raise ValueError(f"{stage} does not produce the {role!r} artifact")
         paths[role] = path
     required = set(OUTPUTS[stage])
+    if visual_role and state.get("require_visual_evidence"):
+        required.add(visual_role)
+    if stage == "board" and state.get("require_resource_plan"):
+        required.add("asset-resource-plan")
     if stage == "production" and before_export:
         required.remove("mp4")
         if "mp4" in paths:
@@ -276,6 +282,8 @@ def stage_candidate(run_dir, state, stage, specifications, *, before_export=Fals
         if mode.get("app_dir") and load_binding(run_dir)[0] != Path(mode["app_dir"]):
             raise ValueError("The Remotion binding does not match the app selected at run creation.")
     artifacts = {role: fingerprint(run_dir, role, path) for role, path in paths.items()}
+    if visual_role in paths:
+        preview_frames(run_dir / artifacts[visual_role]["path"])
     if stage == "script":
         verify_settings(run_dir, artifacts["speech-settings"], artifacts["speech"])
     if stage == "narration":
@@ -288,8 +296,18 @@ def stage_candidate(run_dir, state, stage, specifications, *, before_export=Fals
     return upstream(stage, available), artifacts
 
 
+def verify_candidate_review(run_dir, stage, inputs, artifacts, review):
+    evidence = fingerprint(run_dir, "review", review)
+    visual = artifacts.get(VISUAL_EVIDENCE.get(stage))
+    frames = preview_frames(run_dir / visual["path"]) if visual else ()
+    verify_review(run_dir / evidence["path"], evidence, stage, candidate_id(stage, inputs, artifacts), frames)
+    return evidence
+
+
 def accept(run_dir, state, stage, specifications, note, review=None):
-    if review is None and state.get("require_reviews"):
+    if review is None and (state.get("require_reviews") or (
+        stage in VISUAL_EVIDENCE and state.get("require_visual_evidence")
+    )):
         raise ValueError("stage needs --review with a passing result for the exact candidate")
     inputs, artifacts = stage_candidate(run_dir, state, stage, specifications)
     accepted = {
@@ -298,9 +316,7 @@ def accept(run_dir, state, stage, specifications, note, review=None):
         "note": note,
     }
     if review is not None:
-        evidence = fingerprint(run_dir, "review", review)
-        verify_review(run_dir / evidence["path"], evidence, stage, candidate_id(stage, inputs, artifacts))
-        accepted["review"] = evidence
+        accepted["review"] = verify_candidate_review(run_dir, stage, inputs, artifacts, review)
     if stage == "production" and artifacts["project"]["path"] == BINDING:
         app, identifier = load_binding(run_dir)
         accepted["remotion"] = {
@@ -404,6 +420,8 @@ def main():
             fcntl.flock(lock, fcntl.LOCK_EX)
             if args.command == "init" and not (run_dir / STATE).exists():
                 initial = {"schema_version": 1, "accepted": {}, "require_reviews": True}
+                initial["require_resource_plan"] = True
+                initial["require_visual_evidence"] = True
                 if args.shared_app:
                     initial["remotion_mode"] = {"kind": "shared", "app_dir": str(args.shared_app.resolve())}
                 elif args.standalone:

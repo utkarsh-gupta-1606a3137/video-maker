@@ -65,4 +65,4 @@ def shared_sources(app_dir, manifest):
         raise ValueError("production.json shared_inputs must be an array of app-relative paths")
     if any(not isinstance(path, str) for path in paths) or len(paths) != len(set(paths)):
         raise ValueError("production.json shared_inputs must contain unique paths")
-    return [app_path(app_dir, path, "src/library") for path in paths]
+    return [app_path(app_dir, path, "src/library", "resources/library/remocn") for path in paths]

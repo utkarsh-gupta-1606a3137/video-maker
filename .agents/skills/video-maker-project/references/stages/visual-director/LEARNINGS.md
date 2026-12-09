@@ -64,3 +64,7 @@ shorten the passage. Use normal narration flow by default and document any
 teaching purpose for an added silent beat.
 
 **Review condition.** Check the written setup, trigger, and result in order. Trace transfers to their destination and confirm which visible state continues across the cut. Check cue placement against the accepted timing evidence. The reviewer gives findings directly to the storyboard owner.
+
+## Show where two processes affect each other
+
+If the result depends on two people or processes interacting, keep both visible at the point of contact. Show what each can see or do and the shared object they affect. For a before-and-after comparison, replay from the same starting state. Keep positions stable and mark the first decision that changes the outcome. Check that a viewer can point to that decision in the board.

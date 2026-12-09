@@ -23,8 +23,14 @@ Keep the source board as the visual authority. Load the resolved frame data into
 
 - Use paths relative to the run folder for the storyboard and other run inputs. For narration and staged media from the app, use `root: "app"` and a path under `public/videos/<composition-id>/` or `public/library/`. Use the narration path from the current composition. The `sha256` value identifies the bytes at the declared path.
 - Give selected catalog assets their `resource_id`. Add `source_sha256` when the staged file differs from the original. Add `source_range_ms` with integer `start` and `end` values when only part of a video or sound is used. Use milliseconds from the start of the original file. Include the start and exclude the end.
-- List the shared code used by the composition in `shared_inputs`. Use paths under the app's `src/library/`. Use the most specific imported files or directories so unrelated edits do not affect an accepted run.
-- For a resource selection pilot, compare the reviewed resource plan with the board, the manifest's assets and shared inputs, and the files used by the composition. Confirm that each planned resource resolves to the reviewed version and that the required credit is accounted for. Apply the existing media hashes and source range fields.
+- List the shared code used by the composition in `shared_inputs`. Use paths under the app's `src/library/` for shared code. For Remocn, record the actual files under `resources/library/remocn/`, including libraries used by those files. Use the most specific files or directories so unrelated edits do not affect an accepted run.
+- Compare the resource plan with the board, the manifest's assets and shared inputs, and the files used by the composition. Confirm that each planned resource resolves to the checked version and that the required credit is accounted for. Apply the existing media hashes and source range fields.
+
+Resolve each approved sound to its local file and list it in the manifest. Check its trim, start and end frames, and level against the visual event or music section in the storyboard. Keep sound effects and music on layers with independent level and timing. The final narration remains on its original clock.
+
+## Check a finished mix
+
+For a finished mix with a suspected loop join or speech that is hard to hear over a continuous music or ambience bed, consider [audio-bed-check](https://github.com/oo-pibe/audio-bed-check). Use the rendered bed for join checks. Use the rendered mix and matching narration stem for the speech level check. Check the flagged passage by listening when playback is available.
 
 ## Run the gates
 

@@ -46,7 +46,9 @@ class ReviewWorkflowTests(unittest.TestCase):
     def test_new_cli_run_rejects_acceptance_without_review(self):
         subprocess.run([sys.executable, "-B", SCRIPTS / "run_state.py", "init", self.run],
                        check=True, capture_output=True)
-        self.assertTrue(json.loads((self.run / "run-state.json").read_text())["require_reviews"])
+        state = json.loads((self.run / "run-state.json").read_text())
+        self.assertTrue(state["require_reviews"])
+        self.assertTrue(state["require_resource_plan"])
 
         self.put("brief.md", "Brief")
         self.put("lesson.md", "Lesson")
@@ -115,6 +117,38 @@ class ReviewWorkflowTests(unittest.TestCase):
         self.put("remotion-project/src/Video.jsx", "const copy = 'Chapter title';")
         accept(self.run, self.state, "production", video, "", approved)
         self.assertEqual(inspect_run(self.run, self.state)[1]["production"]["status"], "accepted")
+
+    def test_board_resource_plan_is_required_and_fingerprinted(self):
+        self.state.pop("require_reviews")
+        self.state["require_resource_plan"] = True
+        for stage, roles in OUTPUTS.items():
+            if stage == "board":
+                break
+            files = {role: f"{role}.txt" for role in roles}
+            for role, name in files.items():
+                if role == "timestamps":
+                    self.put(name, json.dumps({
+                        "schema_version": "vaani-word-timestamps/1",
+                        "audio": {"sha256": digest_file(self.run / files["audio"])},
+                    }))
+                elif role == "speech-settings":
+                    write_settings(self.run, name)
+                elif role == "vaani-job":
+                    write_job(self.run, name)
+                else:
+                    self.put(name, role)
+            accept(self.run, self.state, stage, [f"{role}={name}" for role, name in files.items()], "")
+
+        self.put("board.md", "Use the existing desk scene.")
+        artifacts = ["board=board.md"]
+        with self.assertRaisesRegex(ValueError, "asset-resource-plan"):
+            stage_candidate(self.run, self.state, "board", artifacts)
+        self.put("resource-plan.md", "Reuse the catalog's desk layout.")
+        artifacts.append("asset-resource-plan=resource-plan.md")
+        accept(self.run, self.state, "board", artifacts, "")
+        self.assertEqual(inspect_run(self.run, self.state)[1]["board"]["status"], "accepted")
+        self.put("resource-plan.md", "Adapt the desk layout with a phone prop.")
+        self.assertEqual(inspect_run(self.run, self.state)[1]["board"]["status"], "stale")
 
     def test_input_checks_report_first_spoken_mismatch(self):
         master = self.put("master.md", """```md

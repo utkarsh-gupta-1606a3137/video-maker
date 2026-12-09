@@ -210,7 +210,7 @@ def check_export(path, executable, width, height, fps, duration, narration_start
     raise CheckError("Export audio track does not cover the planned narration window")
 
 
-def check_production(manifest, executable, export, shared_mode=False):
+def check_production(manifest, executable, export, shared_mode=False, export_root=None):
     manifest = manifest.absolute()
     root = manifest.resolve().parent
     shared = None
@@ -255,7 +255,7 @@ def check_production(manifest, executable, export, shared_mode=False):
     event_count = check_scenes(scenes, asset_ids, frames)
 
     if export is not None:
-        output = local_file(root, export, "--check-export")
+        output = local_file(export_root.resolve() if export_root else root, export, "--check-export")
         check_export(output, executable, width, height, fps, duration, narration_start, narration_end,
                      frames=frames if shared else None)
         print(f"Verified export: {export}")
@@ -270,9 +270,10 @@ def main():
     parser.add_argument("--ffprobe", default="ffprobe", help="Path to a local ffprobe executable")
     parser.add_argument("--shared", action="store_true", help="resolve app inputs from the run's remotion.json")
     parser.add_argument("--check-export", metavar="RELATIVE_MP4", help="also verify this run- or project-relative MP4")
+    parser.add_argument("--export-root", type=Path, help="root for an MP4 stored in a managed run")
     args = parser.parse_args()
     try:
-        check_production(args.manifest, args.ffprobe, args.check_export, shared_mode=args.shared)
+        check_production(args.manifest, args.ffprobe, args.check_export, shared_mode=args.shared, export_root=args.export_root)
     except (CheckError, OSError, ValueError, RuntimeError, OverflowError) as exc:
         print(f"Production check failed: {exc}", file=sys.stderr)
         return 1

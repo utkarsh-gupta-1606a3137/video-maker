@@ -6,15 +6,15 @@ The main chat authors the work, starts reviewers, runs local checks, repairs fin
 
 1. Run `run_state.py candidate` with the stage and its artifact arguments. For production, do this after the composition and its manifest are ready and before export. The command identifies the source revision without the MP4.
 2. Select the stage checklist. Supply the candidate ID, exact material to review, applicable approved constraints, and compact results of relevant local checks. Use the full candidate when the check requires it. Include exact evidence with span, scene, or source locations. For a first-impression check, supply the viewer objective and keep the author's interpretation out of the evidence.
-3. Put the checklist and evidence in the assignment. If the evidence is too large for the assignment, place it in one file and give the reviewer its exact path. Keep the response format in the assignment. An optional read of that file is the only lookup. Send selected source passages when only those passages matter. Exclude duplicate guides, raw job logs, and full timestamp data when the needed evidence is available in a smaller form.
+3. Put the checklist and evidence in the assignment. If the evidence is too large for the assignment, place it in one file and give the reviewer its exact path. Keep the response format in the assignment. Supply the paths for any required PNGs and exact asset evidence with that file. Send selected source passages when only those passages matter. Exclude duplicate guides, raw job logs, and full timestamp data when the needed evidence is available in a smaller form.
 
 ## Start a reviewer
 
 Start the reviewer directly from the main chat. On Desktop use `collaboration.spawn_agent` with `fork_turns: "none"`. Give the reviewer only this assignment and its evidence. Set these instructions in the message:
 
-> Review the supplied candidate against its checklist. Use only the supplied evidence. If a file is supplied, read only that file. Do not open other files, search for resources, run validation, edit files, or start another agent. Return one JSON result in your final response. If required evidence is missing, return `blocked` and identify the missing item.
+> Review the supplied candidate against its checklist. Use only the supplied evidence. Read the named evidence files. Open each named PNG with an image viewer. Use only the named files. Return your review without running validation, editing, searching, or delegating. Return one JSON result in your final response. If required evidence is missing, return `blocked` and identify the missing item.
 
-Use the review stage name from `run_state.py` and the SHA-256 returned by `candidate`. For the screen review use stage `production`. Return a result with these fields:
+Finish the board and build image checks with the same reviewer when it is available. Use the review stage name from `run_state.py` and the SHA-256 returned by `candidate`. For the screen review use stage `production`. Return a result with these fields:
 
 ```json
 {
@@ -42,4 +42,12 @@ Accept only the checked revision. Give `run_state.py accept` the artifact argume
 
 Run scripts in the main chat. Keep full logs on disk and use short results or the relevant failure lines. Use a bounded wait for a reviewer or local process, or do independent work until it finishes. Avoid repeated requests for unchanged status.
 
-Use source and written evidence for agent review. Reserve visual and audible playback assessment for the user. A requested preview is for the user.
+## Review rendered scenes
+
+Before accepting the board, build only the draft shots needed to check the visual approach. Usually use two or three representative beats. Include a difficult action and a typical recurring layout when both apply. Render the opening, action, and result frames with the selected assets. Keep the frames in a run-local folder and include it as `asset-visual-samples` with the board and resource plan. Supply the frame names, scene IDs, selected source paths or clips, and the relevant examples from the scene design standard. Use the approved support-pilot illustration as a reference when it fits. Supply its actual frame with the evidence when available.
+
+For the build review, render frames from the exact composition. Sample the approved treatments and the important action, overlap, hold, or result in each distinct teaching sequence. Include those frames as `visual-evidence` with the production candidate. Keep each PNG directly in its evidence folder. Add a `visual_evidence` object in the reviewer JSON. Use each supplied PNG file name as a key and a specific observed result as its value. Use the source and frame plan to verify motion timing and sound. Record any final playback checks for the user.
+
+For a pass, include `story_checks` as a list. Each entry gives a scene or beat in `beat`, the supplied PNG names in `start` and `result`, and the `visible_change` the viewer can infer from the picture. Use different frames for the start and result. In `coverage`, name the recurring layouts checked across the full cue list and explain where copy serves a comparison, recap, or exact data. If the packets only show polished results, request the frames that show how they happen.
+
+Reviewers can request a repair to the visual approach or a resource choice. The main chat fixes the affected scenes and sends the changed evidence to the same reviewer. Finish the board review before the full build. Finish the build review before the managed export. Keep draft renders in the run's checks folder.
