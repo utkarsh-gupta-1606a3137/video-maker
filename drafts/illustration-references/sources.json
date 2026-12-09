@@ -1,0 +1,182 @@
+[
+  {
+    "file": "open-doodles/sitting-reading.png",
+    "label": "Reading while seated",
+    "cue": "Hands and gaze establish the action.",
+    "author": "Pablo Stanley",
+    "license": "CC0 1.0",
+    "page": "https://www.opendoodles.com/",
+    "url": "https://opendoodles.s3-us-west-1.amazonaws.com/sitting-reading.png"
+  },
+  {
+    "file": "open-doodles/reading.png",
+    "label": "Reading on the floor",
+    "cue": "A simple pose and one prop communicate the task.",
+    "author": "Pablo Stanley",
+    "license": "CC0 1.0",
+    "page": "https://www.opendoodles.com/",
+    "url": "https://opendoodles.s3-us-west-1.amazonaws.com/reading.png"
+  },
+  {
+    "file": "open-doodles/laying.png",
+    "label": "Checking a phone",
+    "cue": "The figure looks directly at the object.",
+    "author": "Pablo Stanley",
+    "license": "CC0 1.0",
+    "page": "https://www.opendoodles.com/",
+    "url": "https://opendoodles.s3-us-west-1.amazonaws.com/laying.png"
+  },
+  {
+    "file": "open-doodles/clumsy.png",
+    "label": "Papers scattering",
+    "cue": "The motion has a visible result.",
+    "author": "Pablo Stanley",
+    "license": "CC0 1.0",
+    "page": "https://www.opendoodles.com/",
+    "url": "https://opendoodles.s3-us-west-1.amazonaws.com/clumsy.png"
+  },
+  {
+    "file": "open-doodles/running.png",
+    "label": "Running",
+    "cue": "The silhouette makes direction and movement legible.",
+    "author": "Pablo Stanley",
+    "license": "CC0 1.0",
+    "page": "https://www.opendoodles.com/",
+    "url": "https://opendoodles.s3-us-west-1.amazonaws.com/running.png"
+  },
+  {
+    "file": "open-doodles/unboxing.png",
+    "label": "Emerging from a box",
+    "cue": "A single prop makes the action recognizable.",
+    "author": "Pablo Stanley",
+    "license": "CC0 1.0",
+    "page": "https://www.opendoodles.com/",
+    "url": "https://opendoodles.s3-us-west-1.amazonaws.com/unboxing.png"
+  },
+  {
+    "file": "open-peeps/sit-stand-walk.svg",
+    "label": "Sit, stand, walk",
+    "cue": "Use distinct poses with simple silhouettes.",
+    "author": "Pablo Stanley",
+    "license": "CC0 1.0",
+    "page": "https://www.openpeeps.com/",
+    "url": "https://cdn.prod.website-files.com/5e51b3b0337309d672efd94c/5e51c36e16879c45e6c0fb6f_sit-stand-walk.svg"
+  },
+  {
+    "file": "open-peeps/mix-1.svg",
+    "label": "Character combinations",
+    "cue": "Keep a character recognizable when changing pose or expression.",
+    "author": "Pablo Stanley",
+    "license": "CC0 1.0",
+    "page": "https://www.openpeeps.com/",
+    "url": "https://cdn.prod.website-files.com/5e51b3b0337309d672efd94c/5e5352682c16e8c454168a64_mix-1.svg"
+  },
+  {
+    "file": "open-peeps/peep-sitting-5.png",
+    "label": "Seated figure 5",
+    "cue": "Use a seated pose to establish a workstation.",
+    "author": "Pablo Stanley",
+    "license": "CC0 1.0",
+    "page": "https://www.openpeeps.com/",
+    "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e535e872b568af61d1d1e65_peep-sitting-5.png"
+  },
+  {
+    "file": "open-peeps/peep-standing-3.png",
+    "label": "Standing figure 3",
+    "cue": "Use a readable full-body pose for a wider shot.",
+    "author": "Pablo Stanley",
+    "license": "CC0 1.0",
+    "page": "https://www.openpeeps.com/",
+    "url": "https://cdn.prod.website-files.com/5e51c674258ffe10d286d30a/5e53609b46008005d1915a35_peep-standing-3.png"
+  },
+  {
+    "file": "stickmanly/laptop.svg",
+    "label": "At the laptop",
+    "cue": "Use one prop and a seated pose to show work.",
+    "author": "Stickmanly",
+    "license": "Free for commercial video use per site FAQ; credit optional",
+    "page": "https://stickmanly.com/stick-figure/laptop",
+    "url": "https://stickmanly.com/img/laptop.svg"
+  },
+  {
+    "file": "stickmanly/presenting.svg",
+    "label": "Presenting a chart",
+    "cue": "Point to the evidence you want the viewer to inspect.",
+    "author": "Stickmanly",
+    "license": "Free for commercial video use per site FAQ; credit optional",
+    "page": "https://stickmanly.com/stick-figure/presenting",
+    "url": "https://stickmanly.com/img/presenting.svg"
+  },
+  {
+    "file": "stickmanly/doodle-phone.svg",
+    "label": "On a call",
+    "cue": "The pose and the phone make the activity clear.",
+    "author": "Stickmanly",
+    "license": "Free for commercial video use per site FAQ; credit optional",
+    "page": "https://stickmanly.com/stick-figure/doodle-phone",
+    "url": "https://stickmanly.com/chars/doodle-phone.svg"
+  },
+  {
+    "file": "stickmanly/doodle-papers.svg",
+    "label": "Buried in paperwork",
+    "cue": "Moving papers show overload through visible consequences.",
+    "author": "Stickmanly",
+    "license": "Free for commercial video use per site FAQ; credit optional",
+    "page": "https://stickmanly.com/stick-figure/doodle-papers",
+    "url": "https://stickmanly.com/chars/doodle-papers.svg"
+  },
+  {
+    "file": "lucide/search.svg",
+    "label": "Magnifier",
+    "cue": "Bring the viewer close to the exact field being read.",
+    "author": "Lucide Icons and Contributors",
+    "license": "See Lucide license notice",
+    "page": "https://lucide.dev/icons/search",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/search.svg"
+  },
+  {
+    "file": "lucide/database.svg",
+    "label": "Database",
+    "cue": "Give the source of a returned record its own recognizable shape.",
+    "author": "Lucide Icons and Contributors",
+    "license": "See Lucide license notice",
+    "page": "https://lucide.dev/icons/database",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/database.svg"
+  },
+  {
+    "file": "lucide/package-search.svg",
+    "label": "Parcel lookup",
+    "cue": "Pair the search action with its specific object.",
+    "author": "Lucide Icons and Contributors",
+    "license": "See Lucide license notice",
+    "page": "https://lucide.dev/icons/package-search",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/package-search.svg"
+  },
+  {
+    "file": "stickmanly/remote-worker-think.svg",
+    "label": "Headset character thinking",
+    "cue": "Show a pause with posture and gaze.",
+    "author": "Stickmanly",
+    "license": "Free for commercial video use per site FAQ; credit optional",
+    "page": "https://stickmanly.com/stick-figure/remote-worker-think",
+    "url": "https://stickmanly.com/img/remote-worker-think.svg"
+  },
+  {
+    "file": "stickmanly/remote-worker-point.svg",
+    "label": "Headset character pointing",
+    "cue": "Guide attention to a result with a gesture.",
+    "author": "Stickmanly",
+    "license": "Free for commercial video use per site FAQ; credit optional",
+    "page": "https://stickmanly.com/stick-figure/remote-worker-point",
+    "url": "https://stickmanly.com/img/remote-worker-point.svg"
+  },
+  {
+    "file": "stickmanly/remote-worker-wfh.svg",
+    "label": "Headset character working",
+    "cue": "Keep the same character recognizable across different actions.",
+    "author": "Stickmanly",
+    "license": "Free for commercial video use per site FAQ; credit optional",
+    "page": "https://stickmanly.com/stick-figure/remote-worker-wfh",
+    "url": "https://stickmanly.com/img/remote-worker-wfh.svg"
+  }
+]
