@@ -2,14 +2,16 @@
 
 Use this standard for characters, props, icons, layouts, editable scene components, transitions, animation, sound effects, ambience, and music. The scene must still show the required action and its result on cue. Treat a proposal to build a replaceable part from scratch as a review finding until the plan explains the exception.
 
+For an older run with an existing editable project, use its [local asset procedure](run.md#standalone-project).
+
 ## Find, adapt, then build
 
 1. Group the storyboard's needs by function and reuse them across shots. For example, list one support agent, one ticket system, one phone view, and a small set of cuts or transitions. Record what each part must do, including any required pose, editable layer, or trigger.
-2. Search the Remotion catalog and library first. Also check relevant earlier compositions for useful parts that the catalog does not yet list. Search by action and asset type. Read the source for a shortlisted component and the record for shortlisted media.
+2. Search the shared Remotion catalog and library first. Also check relevant earlier compositions for useful parts that the catalog does not yet list. Search by action and asset type. Read the source for a shortlisted component and the record for shortlisted media.
 3. When the local search leaves a gap, search suitable online libraries or providers. Inspect promising examples for the required action, editable parts, visual fit, and terms. Use the provider's authorized download or installation route. Check license, modification rights, and credits for the actual item. Use related search terms or a second suitable source when a broad search is empty.
 4. Choose a ready part or assemble existing parts. Adapt copy, data, colors, crop, motion timing, or a small layer. Assemble lesson scenes from these parts. Creating a lesson composition and connecting the parts to narration are ordinary production work.
 5. Use a custom part when the storyboard requires something unique to the lesson and a suitable adaptation cannot provide it, or when the user rejects a concrete sourced or adapted treatment. Search for the closest reusable base first. Record the fit gap, the evidence, and the smallest part that must be custom. If a common part still has no suitable result, present the closest options and their limits during review. Continue the scenes that can use available parts.
-6. Make useful parts findable for the next video. Use the shared library and catalog for reusable code and media. Record the function, available actions, source, license where applicable, and exact revision. Keep lesson-specific changes with the lesson. Use the app's intake procedure for new reusable components, including its ResourceDemo check.
+6. Make useful parts findable for the next video. Use the shared library and catalog for reusable code and media. Record the function, available actions, source, license where applicable, and exact revision. Keep lesson-specific changes with the lesson. Use the app’s intake procedure for new reusable components, including its ResourceDemo check.
 
 Aim to source or adapt about 80–90% of the material resource needs. Count each distinct need once, even if it appears in many shots. Count a reused or adapted part in the same group. Report the ratio and the custom exceptions as a planning measure. Use the storyboard's teaching needs to decide what fits.
 
@@ -17,7 +19,7 @@ Aim to source or adapt about 80–90% of the material resource needs. Count each
 
 Use one resource plan. Group repeated needs and map them to scene or cue IDs. For each group, record the required behavior, the search terms or local paths checked, the chosen source and revision, and the change required. Mark the decision as **reuse**, **adapt**, **custom**, or **omit**. For custom work, cite the closest candidates and the reason the exception applies. For a new external asset, link its local record and credit instructions.
 
-The main agent checks the plan before the storyboard is accepted for production. The producer checks it against the asset paths and recipes before building. The existing storyboard reviewer flags replaceable custom work without evidence. The built-composition review checks that the scene uses the selected parts and registers new reusable parts.
+The main agent checks the plan before the storyboard is accepted for production. The producer checks it against the asset paths and recipes before building. The existing storyboard reviewer flags replaceable custom work without evidence. The built-composition reviewer checks each selected part’s path and revision and checks the library records for new reusable parts.
 
 ## Plan sound by event or section
 
@@ -25,7 +27,7 @@ Decide on sound in visual direction before searching. Check whether a short effe
 
 - **Sound effect.** State the visible trigger, what the viewer should hear, its purpose, start and end or duration, and how it should sit under the narration. Use the same event ID for the visual and sound. Distinguish a required cue from an optional accent.
 - **Music or ambience.** State the section, purpose, sound character, entry, fade or exit, and any changes in level under speech. For example, look for a soft instrumental bed with no vocals for an opening where speech starts soon.
-- **Resource search.** Search the local audio index by what the audience should hear, such as `--type audio beep`, `--type audio whoosh`, or `--type audio bell`. If local audio does not fit, check `--type sound-effect` for an individual effect or `--type media-source` for a provider. Use terms such as `calm instrumental` for an approved music bed. Check the exact clip, its terms, and how its useful section fits the cue. Link its ID and trim to the event or section.
+- **Resource search.** Search the shared audio index with terms such as `--type audio beep`, `--type audio whoosh`, or `--type audio bell`. If the shared audio index has no suitable clip, check `--type sound-effect` for an individual effect or `--type media-source` for a provider. Use terms such as `calm instrumental` for an approved music bed. Check the exact clip, its terms, and how its useful section fits the cue. Link its library ID and trim to the event or section.
 
 | Visible event | Storyboard cue | Search by sound |
 |---|---|---|

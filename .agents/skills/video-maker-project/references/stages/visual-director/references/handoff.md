@@ -23,6 +23,10 @@ Use the exact spoken anchor when available. Types include a reveal, connector, h
 
 Use the [sound examples](../../../reuse-first-production.md#plan-sound-by-event-or-section) to record the audible character, trigger, duration, and mix intent before searching. A response's motion can carry a soft whoosh. A sensor flash can carry a brief beep on that same event. Give music and ambience a section, entry, exit and speech priority, or record a decision to use narration alone.
 
+## Carry a result into the next scenario
+
+For a spoken bridge between related scenarios, use the first scene’s result as the starting picture for the next one. Keep the same object and its successful state visible. Change the condition on the words that introduce it. Show where the consequence appears before revealing the next fix. In the order example, keep the saved order and one accepted email in view as the worker stops. Show the empty acknowledgment slot at the queue.
+
 ## Worked visual example
 
 **Scope.** This example illustrates a design decision. Use its reasoning to decide what evidence the present lesson needs. The current master script and brief determine the facts, requirements, and setting. Derive the treatment from the current beat. The assets, layout, motion, and outcome below apply to this example.
@@ -57,7 +61,15 @@ Issue | <owner · span> — <viewer consequence>. <evidence>. <correction or dec
 
 **Classroom example.** Entry shows a person, two doorway sensors, and a display of 11. Motion event `E01` makes the first sensor flash as the person approaches. The sound line puts one soft beep at the start of `E01`. The `Must preserve` line says that the second sensor stays dark and silent when the person turns back. The display stays at 11 through the exit.
 
-Scene bounds and action times refer to the final recording's global clock. Use an explicit start/end or a resolvable anchor with offset and duration. Assign relevant speech intervals to scenes. Show what stays visible through the next related line or transition. Record the purpose and length of any intentional silent beat. An ASR estimate supports synchronization within its limits. A director's chosen visual time is a design decision and should be presented as such even when it coincides with an estimated word time. If no safe timing can be chosen, identify the affected item and leave its time open. One missing endpoint need not stop a scene with a usable broader anchor.
+Scene bounds and action times refer to the final recording's global clock. Use an explicit start/end or a resolvable anchor with offset and duration. Assign relevant speech intervals to scenes.
+
+For a dense beat, give each state change the viewer must follow its own cue.
+Keep the same object or comparison visible through the line that uses the
+result. If the viewer still needs more time after you simplify the view and
+sequence the reveals, add an `Issue` for the writer. Cite the span and the
+step the viewer cannot yet explain.
+
+Record the purpose and length of any intentional silent beat. An ASR estimate supports synchronization within its limits. A director's chosen visual time is a design decision and should be presented as such even when it coincides with an estimated word time. If no safe timing can be chosen, identify the affected item and leave its time open. One missing endpoint need not stop a scene with a usable broader anchor.
 
 Describe motion through observable changes. Give direction, target or path where it affects the explanation. Name the state that continues and when it ends. Include intended camera changes, layers or exact placement where they change meaning, focus or fidelity to the look. Give an intended sound treatment and reference or construction direction when it matters. Tie sound cues to the same named event as the visual. Final mixing belongs to production.
 

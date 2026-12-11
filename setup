@@ -18,7 +18,6 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 SKILL = ROOT / ".agents/skills/video-maker-project"
-TEMPLATE = SKILL / "assets/remotion"
 RUNTIME = ROOT / ".runtime"
 REMOTION = RUNTIME / "remotion"
 REMOTION_CLI = Path("node_modules/.bin/remotion")
@@ -179,18 +178,20 @@ def npm_install(project, offline=False):
     run("npm", "ci", mode, "--cache", RUNTIME / "npm", "--no-audit", "--no-fund", cwd=project)
 
 
-def remotion_dir(settings):
-    return local_path(settings["remotion_dir"]) if settings["remotion_dir"] else REMOTION
+def configured_shared_app(settings):
+    if not settings["remotion_dir"]:
+        raise ValueError("Set remotion_dir in config.local.json to your shared Remotion app")
+    return check_app(local_path(settings["remotion_dir"]))
 
 
-def browser_path(settings):
+def browser_path(settings, project):
     executable = settings["browser_executable"]
     if executable:
         return local_path(executable)
-    browser = remotion_dir(settings) / CHROME
-    standalone_browser = REMOTION / CHROME
-    if not browser.is_file() and standalone_browser.is_file():
-        return standalone_browser
+    browser = project / CHROME
+    cached_browser = REMOTION / CHROME
+    if not browser.is_file() and cached_browser.is_file():
+        return cached_browser
     return browser
 
 
@@ -238,23 +239,41 @@ def vaani_problems(vaani, settings):
     return problems
 
 
+def doctor_project(settings, run_dir):
+    if not run_dir or not (run_dir / "run-state.json").is_file():
+        return configured_shared_app(settings), True
+    run_dir = run_dir.resolve()
+    state = load_json(run_dir / "run-state.json")
+    mode = state.get("remotion_mode", {})
+    binding = run_dir / BINDING
+    if binding.exists() or binding.is_symlink():
+        app, _ = load_binding(run_dir)
+        if mode.get("app_dir") and app != Path(mode["app_dir"]):
+            raise ValueError("This run is bound to a different shared Remotion app")
+        return app, True
+    if mode.get("app_dir"):
+        return check_app(Path(mode["app_dir"])), True
+    production = state["accepted"].get("production", {}).get("artifacts", {})
+    saved_project = production.get("project", {}).get("path")
+    project = (run_dir / (saved_project or "remotion-project")).resolve()
+    if saved_project == BINDING:
+        raise ValueError(f"Restore the saved Remotion binding: {binding}")
+    if project.is_relative_to(run_dir) and (project / "package.json").is_file():
+        return project, False
+    if mode.get("kind") == "standalone" or saved_project:
+        raise ValueError(f"Restore the editable Remotion project for this older run: {project}")
+    return configured_shared_app(settings), True
+
+
 def doctor(settings, run_dir=None):
-    if run_dir and (run_dir / "run-state.json").is_file():
-        mode = load_json(run_dir / "run-state.json").get("remotion_mode", {})
-        if mode:
-            settings = {**settings, "remotion_dir": mode.get("app_dir")}
+    project, shared = doctor_project(settings, run_dir)
     vaani = vaani_dir(settings)
     problems = vaani_problems(vaani, settings)
     library = run_dir.resolve() if run_dir else local_path(settings["library_dir"])
     if not library.is_dir() or not os.access(library, os.W_OK):
         label = "Run folder" if run_dir else "Video library"
         problems.append(f"{label} is missing or not writable: {library}")
-    project = remotion_dir(settings)
-    if settings["remotion_dir"]:
-        try:
-            check_app(project)
-        except ValueError as error:
-            problems.append(str(error))
+    if shared:
         if not all(os.access(path, os.W_OK) for path in (
             project, project / "src", project / "src/videos", project / "public/videos",
         )):
@@ -262,7 +281,7 @@ def doctor(settings, run_dir=None):
     executables = (
         ("Remotion", project / REMOTION_CLI),
         ("FFprobe", project / FFPROBE),
-        ("Render browser", browser_path(settings)),
+        ("Render browser", browser_path(settings, project)),
     )
     for label, executable in executables:
         if not os.access(executable, os.X_OK):
@@ -270,8 +289,7 @@ def doctor(settings, run_dir=None):
     print(f"Video library: {library}")
     print(f"Channel profile: {local_path(settings['channel_profile'])}")
     print(f"Vaani: {vaani / 'bin/vaani'}")
-    if settings["remotion_dir"]:
-        print(f"Remotion app: {project}")
+    print(f"Remotion {'app' if shared else 'project'}: {project}")
     for label, executable in executables:
         print(f"{label}: {executable}")
     if problems:
@@ -280,6 +298,7 @@ def doctor(settings, run_dir=None):
 
 
 def install(settings, args):
+    project = configured_shared_app(settings)
     download = [] if args.offline else ["--allow-download"]
     import_source = ["--import-from", args.import_vaani.expanduser().resolve()] if args.import_vaani else []
     RUNTIME.mkdir(exist_ok=True)
@@ -308,33 +327,23 @@ def install(settings, args):
             if problems:
                 raise ValueError("The configured Vaani must already support word timestamps.\n  " + "\n  ".join(problems))
 
-        project = remotion_dir(settings)
-        print("Preparing the pinned Remotion toolchain", flush=True)
-        packages_changed = False
-        if settings["remotion_dir"]:
-            check_app(project)
-        else:
-            project.mkdir(exist_ok=True)
-            for name in ("package.json", "package-lock.json"):
-                destination = project / name
-                if not destination.is_file() or destination.read_bytes() != (TEMPLATE / name).read_bytes():
-                    shutil.copy2(TEMPLATE / name, destination)
-                    packages_changed = True
+        print("Preparing the shared Remotion app's toolchain", flush=True)
         cli = project / REMOTION_CLI
-        if packages_changed or not cli.is_file() or not (project / FFPROBE).is_file():
+        if not cli.is_file() or not (project / FFPROBE).is_file():
             npm_install(project, args.offline)
-        if settings["browser_executable"] or args.offline:
-            if not os.access(browser_path(settings), os.X_OK):
+        if not os.access(browser_path(settings, project), os.X_OK):
+            if settings["browser_executable"] or args.offline:
                 raise ValueError("A render browser is missing. Run ./setup online or set browser_executable")
-        elif not settings["remotion_dir"] or not os.access(browser_path(settings), os.X_OK):
             run(cli, "browser", "ensure", cwd=project)
         doctor(settings)
 
 
 def new_run(settings, args):
-    app = remotion_dir(settings) if settings["remotion_dir"] and not args.standalone else None
+    app = configured_shared_app(settings)
     if args.directory:
         directory = args.directory.expanduser().resolve()
+        if (directory / "run-state.json").exists():
+            raise ValueError(f"This run already exists. Resume it from {directory}.")
         directory.mkdir(parents=True, exist_ok=True)
     else:
         if not args.slug or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", args.slug) or len(args.slug) > 80:
@@ -353,31 +362,8 @@ def new_run(settings, args):
     (directory / "exports").mkdir()
     if directory.is_relative_to(ROOT):
         (directory / ".gitignore").write_text("*\n", encoding="utf-8")
-    mode = ["--shared-app", app] if app else ["--standalone"]
-    run(sys.executable, SKILL / "scripts/run_state.py", "init", directory, *mode, quiet=True)
+    run(sys.executable, SKILL / "scripts/run_state.py", "init", directory, "--shared-app", app, quiet=True)
     print(directory)
-
-
-def scaffold(args):
-    directory = args.run_dir.expanduser().resolve()
-    if not (directory / "run-state.json").is_file():
-        raise ValueError("Initialize this run with ./setup new before scaffolding Remotion")
-    with (directory / ".run-state.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        if load_json(directory / "run-state.json").get("remotion_mode", {}).get("app_dir"):
-            raise ValueError("This run requires shared Remotion. Use ./setup composition.")
-        if (directory / BINDING).exists() or (directory / BINDING).is_symlink():
-            raise ValueError("This run uses shared Remotion. Use ./setup composition to resume.")
-        project = directory / "remotion-project"
-        if project.is_symlink():
-            raise ValueError(f"The Remotion project must live inside the video folder: {project}")
-        if not project.exists():
-            shutil.copytree(TEMPLATE, project)
-        if not (project / "package-lock.json").is_file():
-            raise ValueError(f"Missing package-lock.json in existing Remotion project: {project}")
-        if not (project / REMOTION_CLI).is_file():
-            npm_install(project, args.offline)
-    print(project)
 
 
 def write_binding(path, data, exclusive=False):
@@ -417,7 +403,7 @@ def composition(settings, args):
         fcntl.flock(lock, fcntl.LOCK_EX)
         mode = load_json(directory / "run-state.json").get("remotion_mode", {})
         if mode.get("kind") == "standalone":
-            raise ValueError("This run is set to standalone. Use ./setup scaffold.")
+            raise ValueError("This older run uses an existing Remotion project. Use its recorded source.")
         binding = directory / BINDING
         bound = binding.exists() or binding.is_symlink()
         if bound:
@@ -430,9 +416,7 @@ def composition(settings, args):
             legacy = directory / "remotion-project"
             if legacy.exists() or legacy.is_symlink():
                 raise ValueError("This run already has a standalone Remotion project. Use a new run for the shared app.")
-            if not (mode.get("app_dir") or settings["remotion_dir"]):
-                raise ValueError("Set remotion_dir in config.local.json to use the shared app")
-            app = check_app(Path(mode["app_dir"]) if mode.get("app_dir") else remotion_dir(settings))
+            app = check_app(Path(mode["app_dir"])) if mode.get("app_dir") else configured_shared_app(settings)
             identifier = composition_id(args.id or directory.name)
         reserve_composition(app, directory, identifier)
         if not bound:
@@ -471,14 +455,10 @@ def main():
     installer.add_argument("--import-vaani", type=Path, help="read verified model files from an existing Vaani folder")
     diagnosis = commands.add_parser("doctor", help="check installed runtimes and show resolved paths")
     diagnosis.add_argument("--run-dir", type=Path, help="check this run folder instead of the default video library")
-    new = commands.add_parser("new", help="create one video folder and initialize its run state")
+    new = commands.add_parser("new", help="create one run for the configured shared Remotion app")
     destination = new.add_mutually_exclusive_group(required=True)
     destination.add_argument("slug", nargs="?", help="a lowercase slug for the video library")
     destination.add_argument("--directory", type=Path, help="an explicit new video directory")
-    new.add_argument("--standalone", action="store_true", help="use a standalone Remotion project for this run")
-    starter = commands.add_parser("scaffold", help="create a run's editable Remotion project from the starter")
-    starter.add_argument("run_dir", type=Path)
-    starter.add_argument("--offline", action="store_true")
     shared = commands.add_parser("composition", help="create or find a run's composition in the shared app")
     shared.add_argument("run_dir", type=Path)
     shared.add_argument("--id", help="composition ID for a new binding")
@@ -490,7 +470,7 @@ def main():
 
     try:
         settings = config()
-        if args.command in {"install", "doctor", "scaffold"}:
+        if args.command in {"install", "doctor"}:
             check_host()
         if args.command == "install":
             install(settings, args)
@@ -498,8 +478,6 @@ def main():
             doctor(settings, args.run_dir)
         elif args.command == "new":
             new_run(settings, args)
-        elif args.command == "scaffold":
-            scaffold(args)
         elif args.command == "composition":
             composition(settings, args)
         elif args.command == "resources":

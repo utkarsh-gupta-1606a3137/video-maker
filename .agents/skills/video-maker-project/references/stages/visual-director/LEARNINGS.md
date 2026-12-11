@@ -1,6 +1,6 @@
 # Learnings
 
-Use the current written-review rules for production. Older examples that use agent playback, review renders, or image review describe past runs.
+For a managed run, follow the [current rendered-scene review](../../team-review.md#review-rendered-scenes). Use the examples below to select applicable trials. Record which observations came from frames, timing evidence or playback.
 
 ## Carry the same action into the technical explanation
 

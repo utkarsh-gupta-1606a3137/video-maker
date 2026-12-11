@@ -1,4 +1,5 @@
 /.runtime/
+/.remotion/
 /vendor/vaani/
 /config.local.json
 /channel-profile.md

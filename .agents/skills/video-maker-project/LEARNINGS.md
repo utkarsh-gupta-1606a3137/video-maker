@@ -107,4 +107,14 @@ when the learner needs to take notes.
 
 ## Check understanding and attention separately
 
-In a passage with interacting processes or several changing values, check understanding and attention separately. During normal-speed playback of the final MP4 at the intended viewing size, with narration on, ask two questions. Could the viewer explain why the outcome changed? Did their eye reach the important detail before it changed, and could they read the result? Route a missing reason to the writer or storyboard author. Route a missed value to the storyboard author or producer. Record which checks used playback and which still need viewer feedback.
+Play the final MP4 at normal speed and the intended viewing size, with
+narration on. After each major teaching beat, ask what a first-time viewer
+could explain about the result and its cause before the next idea arrives.
+Check separately whether the viewer can find the relevant detail and can
+inspect the result before it changes.
+
+For a rushed beat, record its timestamp, the inference the viewer has to make,
+and the smallest correction. Route a missing reason to the writer or storyboard
+author. Route a missed value to the storyboard author or producer. Recheck the
+revised passage. Record which checks used playback and which rely on rendered
+frames or timing evidence. Keep any remaining playback questions open.

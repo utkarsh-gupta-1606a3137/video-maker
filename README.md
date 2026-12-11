@@ -1,6 +1,6 @@
 # Video Maker
 
-Video Maker uses Codex to make narrated videos from source material that you supply. The project skill makes a script and a storyboard. It uses Vaani to make the narration and Remotion to make the MP4. Choose a shared Remotion app for new runs, or keep each editable project in its video folder.
+Video Maker uses Codex to make narrated videos from source material that you supply. The project skill makes a script and a storyboard. It uses Vaani to make the narration and Remotion to make the MP4. Each new video uses a composition in the shared Remotion app.
 
 ## Requirements
 
@@ -20,10 +20,11 @@ For agent setup on other operating systems, see [AGENTS.md](AGENTS.md).
 2. Make sure that the project folder contains the hidden `.agents/` folder.
 3. Open Terminal.
 4. Go to the project folder.
-5. Run `./setup`.
-6. Open the project folder as a local project in Codex.
-7. Start a chat in the project.
-8. Select **Video Maker (Project)** or enter `$video-maker-project` in your prompt.
+5. Set `remotion_dir` in `config.local.json` to the shared Remotion app.
+6. Run `./setup`.
+7. Open the project folder as a local project in Codex.
+8. Start a chat in the project.
+9. Select **Video Maker (Project)** or enter `$video-maker-project` in your prompt.
 
 The first time you run `./setup` with the default settings, the command gets Vaani from GitHub. It saves the specified revision in `.runtime/vaani/`. The command installs the Vaani tools and models. It also downloads the Whisper weights, the Remotion dependencies, and the browser.
 
@@ -44,8 +45,8 @@ The main chat produces the video, runs local checks, and fixes findings. Subagen
 By default, Video Maker creates one folder for each video in `videos/YYYY-MM-DD-title/`. The video folder contains the source material, script, audio, storyboard, and `run-state.json`.
 
 - Find the final MP4 in `exports/`.
-- For a shared app, find the app path and composition ID in `remotion.json`.
-- For a standalone run, find the editable project in `remotion-project/`.
+- Find the app path and composition ID in `remotion.json`.
+- To edit an older run with its own project, use the [existing project instructions](.agents/skills/video-maker-project/references/run.md#standalone-project).
 - To continue work on a video, give Codex the path to its video folder.
 - To save a new video in a different folder, include the new path in your prompt.
 
@@ -66,13 +67,12 @@ You can use an absolute path, a path relative to the project folder, or a path t
 | `vaani_dir` | `null` | To use an existing Vaani installation, set the path to its folder. For example, use `~/Projects/vaani`. The installation must support word timestamps. |
 | `whisper_model_dir` | `null` | To use an existing MLX Whisper model with the project-managed Vaani installation, set the path to the model folder. With the default value, setup downloads the specified model from Hugging Face. |
 | `whisper_language` | `auto` | If automatic language recognition gives incorrect results, set a language code such as `en` or `hi`. This setting applies to the project-managed Vaani installation. |
-| `remotion_dir` | `null` | To use a shared Remotion app for new runs, set the path to its folder. For example, use `~/Projects/Remotion`. |
+| `remotion_dir` | Required for new runs | Set the shared app folder. For example, use `~/Projects/Remotion`. |
 | `browser_executable` | `null` | If the Remotion browser download is unavailable, set the path to a local Chromium-compatible executable. |
 
 The bundled skill's [workflow memory](.agents/skills/video-maker-project/MEMORY.md)
 defines shared teaching and production preferences. Your channel profile can set
-different preferences for your channel. Each guide also has a `LEARNINGS.md`
-for practices under trial and a `MEMORY.md` for approved choices specific to that role.
+different preferences for your channel. The [stage table](.agents/skills/video-maker-project/references/run.md#production-stages) links to the four author guides, their trials and preferences, and the resource selection step. The [feedback instructions](.agents/skills/video-maker-project/references/run.md#maintain-learnings-and-preferences) identify the owner of a new observation or preference.
 
 ### Use a shared Remotion app
 
@@ -80,7 +80,7 @@ for practices under trial and a `MEMORY.md` for approved choices specific to tha
 2. Run `./setup` from the Video Maker project root.
 3. Run `./setup doctor` to check the app and the render tools.
 
-Video Maker records the configured app when it creates each run. Use `--standalone` with `./setup new` to select standalone production. A custom run folder can use the shared app. Video Maker adds one editable composition per shared run. It keeps the run record, production manifest and MP4 in the video folder. To create or recover a composition for a run manually, use `./setup composition /path/to/run`. Read the app's `AGENTS.md` for its catalog and Remotion skills. Use the saved app and composition to continue a shared run. Use the original project to continue a standalone run.
+Video Maker records the shared app when it creates a run. The video folder contains the handoffs, manifest and MP4. To create or recover its composition, run `./setup composition /path/to/run`. Read the app’s `AGENTS.md` for its catalog and Remotion skills. To resume a run, use its saved binding.
 
 ### Use an existing Vaani installation
 
@@ -110,7 +110,7 @@ The setup command checks the model files before it copies them. To use Whisper w
 
 ## Share the project
 
-Share a Git checkout or the source ZIP. Include the `.agents/` and `dependencies/` folders. Git ignores the project-managed Vaani checkout, runtime caches, local settings, and default video library.
+Share a Git checkout or the source ZIP. Include the `.agents/` and `dependencies/` folders. Provide access to the shared Remotion app. Git ignores the project-managed Vaani checkout, runtime caches, local settings, and default video library.
 
 ## Project files
 
@@ -118,5 +118,4 @@ Share a Git checkout or the source ZIP. Include the `.agents/` and `dependencies
 | --- | --- |
 | `.agents/skills/video-maker-project/` | This folder contains the manager instructions and the instructions for each stage. |
 | `dependencies/vaani.json` | This file specifies the Vaani repository and revision. The Vaani checkout contains the license and third-party notices. [Vaani source](https://github.com/utkarsh-gupta-1606a3137/vaani) |
-| `.agents/skills/video-maker-project/assets/remotion/` | The Remotion starter files specify the dependency versions. |
 | `dependencies/whisper-model.json` | This file specifies the default Whisper revision and checksums. [Whisper model](https://huggingface.co/mlx-community/whisper-large-v3-turbo/tree/a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb) |

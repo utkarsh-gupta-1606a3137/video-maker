@@ -61,23 +61,29 @@ See [the fan controller example](references/learnings/fan-controller.md).
 
 When a fix feels rushed at a comfortable speaking pace, test the reasoning first. Can a learner predict the failure from the setup? Show the decision that causes it. Replay the case with the fix and explain why the next decision or result changes. When switching examples, say which idea carries over. Close by returning to the opening question and let the learner predict the answer before revealing it.
 
-**Status and scope.** Trial from the BE-201 REST API rebuild for comparable
-English technical lessons. The underlying pacing diagnosis can inform other
-languages, with a speaking-rate reference appropriate to the language and voice.
+**Status and scope.** Trial for narrated technical lessons. Evidence comes
+from the BE-201 rebuild and the CL-204 pacing revision.
 
 **Evidence.** The rebuilt visuals made the request's path clearer to the viewer.
 The slower recording averaged about 143 words per minute across spoken passages,
 including natural pauses. The edit separately added 58.2 seconds of post-beat
 silence and about 6.8 seconds of lead-ins. The viewer said the two changes together
-overcompensated and the inserted gaps felt awkward.
+overcompensated and the inserted gaps felt awkward. In CL-204, the earlier
+cut moved from two writes to the shutdown consequence in one trace. The revision
+gave each read, calculation, and write its own step before showing the effect
+on shutdown. The cuts averaged about 155 and 157 spoken-script words per minute
+over their recordings. The encoded pictures and timing support the sequence.
+Viewer comprehension still needs playback feedback.
 
-**Try.** Write short, speakable lines and introduce one consequential change at
-a time. Preserve natural sentence pauses. Let the
-current result stay visible while the narration moves to its next related point.
-When a passage is hard to follow, locate the dense wording, competing visual
-changes, or early disappearance of evidence before changing playback speed. Plan
-a targeted silent hold only for a specific viewer task that needs it.
+**Try.** Give each beat one meaningful new idea. Establish what the viewer
+needs to know before that beat. Say how the action causes the result and why
+it matters for the next step. Use a worked example or revisit a useful result
+when the inference still needs support. Move essential detail to a later beat
+where the viewer can use it. Keep the source's mechanisms, conditions, and
+exceptions. Keep natural speech and sentence pauses. Use a silent hold only
+for a specific viewer task.
 
-**Review condition.** In the separate script review pass, read a representative
-demanding passage aloud at the planned delivery rate. Identify the exact line or
-cue causing any difficulty. In a managed run, use the script and cue evidence. Leave actual delivery and inserted-gap assessment to the user during playback.
+**Review condition.** Read a demanding passage at the planned speaking rate.
+At the end of each key beat, check what a first-time viewer can explain from
+the information already given. Cite the first span that leaves out a fact or
+reason the viewer needs. Use the script and cues as evidence before synthesis.

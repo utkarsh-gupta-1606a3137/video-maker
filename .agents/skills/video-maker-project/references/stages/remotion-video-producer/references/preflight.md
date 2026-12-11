@@ -34,7 +34,7 @@ For a finished mix with a suspected loop join or speech that is hard to hear ove
 
 ## Run the gates
 
-In a managed run, the main chat runs this pass after it locks the plan. For a shared app, use the [shared validation commands](../../../run.md#shared-app). For a standalone project, call the validator below from the project directory. Supply the actual path to the script. Add `--ffprobe /path/to/ffprobe` when a local probe is outside `PATH` and is needed for compressed audio or export checks.
+In a managed run, the main chat checks the locked plan and the delivered MP4. Use the commands for the [shared app](../../../run.md#shared-app) or the [standalone run](../../../run.md#standalone-project). Both routes identify the run’s export folder. When using the producer on its own, call the validator below from the editable project directory. Supply the actual path to the script. Add `--ffprobe /path/to/ffprobe` when a local probe is outside `PATH` and is needed for compressed audio or export checks.
 
 ```sh
 python3 /path/to/check_production.py production.json

@@ -13,7 +13,7 @@ Read and apply [the scene design standard](../../scene-design-standard.md) befor
 
 ## Prepare preflight before animating
 
-- Read the approved resource plan and [the reuse-first standard](../../reuse-first-production.md). Assemble scenes from the selected parts. Check the recorded fit gap before starting any custom exception. Record reusable parts in the shared library and catalog.
+- Read the approved resource plan and [the reuse-first standard](../../reuse-first-production.md). Assemble scenes from the selected parts. Check the recorded fit gap before starting any custom exception. Record reusable parts in the shared app’s library and catalog. For an older run with its own project, use the [local asset procedure](../../run.md#standalone-project).
 
 - Read the approved storyboard, its source block and binding constraints. Check the asset paths and each written asset recipe. Check that the final narration matches the named recording and duration, using a reported hash when available. Use the master script and narration analysis when needed to clarify meaning or verify a cue. Preserve the supplied narration and treat ASR estimates as estimates. Send consequential source or timing disagreements back to the responsible role.
 - Resolve every scene's visible and audible elements to approved local files or approved construction recipes. Check which parts need independent movement. Use [Asset preparation](references/assets.md) for the difference between a reference and usable artwork. Keep asset sourcing, creative decisions and research in preparation, before the build begins.

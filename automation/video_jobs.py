@@ -320,7 +320,7 @@ def video_prompt(job, folder, lesson):
 def execute_video(db, job, folder, lesson, log, guard):
     command = [
         CODEX, "exec", "--approve-for-me", "--cd", str(REMOTION / "src/videos"),
-        "--model", "gpt-6.2-astra", "-c", 'model_reasoning_effort="high"',
+        "--model", "gpt-6.2-sol", "-c", 'model_reasoning_effort="high"',
         "--add-dir", str(folder),
         "--add-dir", str(MAKER / ".runtime/npm"), "--json", "--color", "never",
     ]

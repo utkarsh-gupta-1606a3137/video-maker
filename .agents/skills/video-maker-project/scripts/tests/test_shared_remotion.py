@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 from pathlib import Path
+import runpy
 import shutil
 import subprocess
 import sys
@@ -226,6 +227,7 @@ console.log(JSON.stringify({id: "ambient-source", type: "media-source"}));
     def test_standalone_manifest_keeps_existing_acceptance_path(self):
         run = self.base / "standalone"
         state = upstream(run)
+        state["remotion_mode"] = {"kind": "standalone"}
         project = run / "remotion-project"
         put(project, "package.json", "{}")
         audio = write_wav(project, "public/narration.wav")
@@ -271,11 +273,55 @@ console.log(JSON.stringify({id: "ambient-source", type: "media-source"}));
         setup("resources", run, "--type", "image", "macro")
         self.assertEqual(json.loads((run / "resource-search.jsonl").read_text()),
                          {"terms": ["macro"], "type": "image", "matches": ["example"]})
-        standalone = self.base / "explicit-standalone"
+        def rejected(*args):
+            return subprocess.run([sys.executable, "-B", str(local / "setup"), *map(str, args)],
+                                  text=True, capture_output=True)
+
+        missing = self.base / "missing-app-run"
+        result = rejected("new", "--directory", missing)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Set remotion_dir", result.stderr)
+        self.assertFalse(missing.exists())
+
+        put_json(local, "config.local.json", {"remotion_dir": str(self.base / "missing-app")})
+        result = rejected("new", "--directory", missing)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Shared Remotion app is missing", result.stderr)
+        self.assertFalse(missing.exists())
+
         put_json(local, "config.local.json", {"remotion_dir": str(self.app)})
-        setup("new", "--directory", standalone, "--standalone")
-        mode = json.loads((standalone / "run-state.json").read_text())["remotion_mode"]
-        self.assertEqual(mode, {"kind": "standalone"})
+        result = rejected("new", "--directory", missing, "--standalone")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(missing.exists())
+        old_run = self.base / "legacy"
+        put_json(old_run, "run-state.json", {
+            "schema_version": 1, "accepted": {}, "remotion_mode": {"kind": "standalone"},
+        })
+        self.assertNotEqual(rejected("scaffold", old_run).returncode, 0)
+        self.assertFalse((old_run / "remotion-project").exists())
+        result = rejected("new", "--directory", old_run)
+        self.assertIn("This run already exists", result.stderr)
+        self.assertFalse((old_run / "exports").exists())
+
+    def test_doctor_resolves_existing_project_and_rejects_missing_legacy_source(self):
+        paths = runpy.run_path(str(ROOT / "setup"))
+        select = paths["doctor_project"]
+        settings = {"remotion_dir": str(self.app)}
+        run = self.base / "older-run"
+        state = {"schema_version": 1, "accepted": {}}
+        put_json(run, "run-state.json", state)
+        self.assertEqual(select(settings, run), (self.app, True))
+
+        put_json(run, "remotion-project/package.json", {})
+        self.assertEqual(select(settings, run), (run / "remotion-project", False))
+
+        state["remotion_mode"] = {"kind": "standalone"}
+        state["accepted"]["production"] = {"artifacts": {"project": {"path": "original"}}}
+        put_json(run, "run-state.json", state)
+        with self.assertRaisesRegex(ValueError, "Restore the editable Remotion project"):
+            select(settings, run)
+        put_json(run, "original/package.json", {})
+        self.assertEqual(select(settings, run), (run / "original", False))
 
     def test_setup_preserves_binding_and_rejects_duplicate_owner(self):
         local = self.base / "video-maker"

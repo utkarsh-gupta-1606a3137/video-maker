@@ -56,9 +56,33 @@ class ReviewWorkflowTests(unittest.TestCase):
             sys.executable, "-B", SCRIPTS / "run_state.py", "accept", self.run, "brief",
             "--artifact", "brief=brief.md", "--artifact", "source=lesson.md",
         ], text=True, capture_output=True)
-        self.assertEqual(result.returncode, 1)
+        self.assertNotEqual(result.returncode, 0)
         self.assertIn("--review", result.stderr)
         self.assertEqual(json.loads((self.run / "run-state.json").read_text())["accepted"], {})
+
+    def test_legacy_cli_keeps_accepted_work_and_requires_review_for_repair(self):
+        self.state.pop("require_reviews")
+        self.put("brief.md", "Brief")
+        self.put("lesson.md", "Lesson")
+        roles = ["source=lesson.md", "brief=brief.md"]
+        inputs, outputs = stage_candidate(self.run, self.state, "brief", roles)
+        self.state["accepted"]["brief"] = {"inputs": inputs, "artifacts": outputs, "note": "Earlier run"}
+        record = self.put("run-state.json", json.dumps(self.state))
+        cli = [sys.executable, "-B", str(SCRIPTS / "run_state.py")]
+        status = subprocess.run([*cli, "status", self.run], capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(status.stdout)["stages"]["brief"]["status"], "accepted")
+        subprocess.run([*cli, "reopen", self.run, "brief", "--reason", "Revise the brief"],
+                       capture_output=True, check=True)
+        self.put("brief.md", "Revised brief")
+        reopened = record.read_bytes()
+        command = [*cli, "accept", self.run, "brief", "--artifact", roles[0], "--artifact", roles[1]]
+        missing = subprocess.run(command, capture_output=True, text=True)
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("--review", missing.stderr)
+        self.assertEqual(record.read_bytes(), reopened)
+        proof = self.make_review("brief", roles)
+        result = subprocess.run([*command, "--review", proof], capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(result.stdout)["stages"]["brief"]["status"], "accepted")
 
     def test_acceptance_rejects_blocked_and_stale_review(self):
         self.put("brief.md", "Brief")

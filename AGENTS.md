@@ -17,8 +17,9 @@ Check the operating system, version, and CPU architecture in the shell where the
 
 1. Check the requirements in the README. Make sure the shell can run Git, Node.js, npm, and `python3`.
 2. To use an existing Vaani installation, set `vaani_dir` in `config.local.json`. The folder must contain a working Vaani CLI with word timestamps. The installer checks that installation and uses its existing Whisper settings.
-3. Run `./setup` from the repository root. With the default configuration, it fetches the revision in `dependencies/vaani.json` into `.runtime/vaani/`. An initial installation can require network access for dependencies, models, and Chromium.
-4. Run `./setup doctor`. Use the Vaani, browser, FFprobe, and video library paths that it shows. For a shared Remotion app, use the reported app path and the [shared app procedure](.agents/skills/video-maker-project/references/run.md#shared-app).
+3. Set `remotion_dir` in `config.local.json` to the shared Remotion app.
+4. Run `./setup` from the repository root. With the default configuration, it fetches the revision in `dependencies/vaani.json` into `.runtime/vaani/`. An initial installation can require network access for dependencies, models, and Chromium.
+5. Run `./setup doctor`. Use the Vaani, browser, FFprobe, and video library paths that it shows. For new videos, use the reported shared app path and the [shared app procedure](.agents/skills/video-maker-project/references/run.md#shared-app).
 
 Keep machine-specific paths in `config.local.json`. Use the README procedures if the shell blocks Metal access or the render browser. A successful `doctor` check confirms setup. Use a short narration or render to verify those operations when required.
 
@@ -26,7 +27,7 @@ Keep machine-specific paths in `config.local.json`. Use the README procedures if
 
 - Write or revise the brief, script, and visual plan. If the narration is unavailable, keep the storyboard untimed.
 - To continue the existing narrated workflow, get the final WAV and matching Vaani word timestamps from a supported Mac. Use the local checks to verify the `vaani-word-timestamps/1` schema and confirm that the sidecar's `audio.sha256` matches the WAV. Route remaining input and timing checks through the stage instructions. Keep incomplete stages pending and report the missing input.
-- You can work on a prepared Remotion project separately. Run `npm ci` in that project with its lockfile. Use a browser and FFprobe for the execution host. Check that the fonts and media are available before preview or export. When the production manifest is available, run the validator with the host’s FFprobe path.
+- You can continue work in the shared app or an existing editable project when its tools are available. Run `npm ci` in that project with its lockfile. Use a browser and FFprobe for the execution host. Check that the fonts and media are available before preview or export. When the production manifest is available, run the validator with the host’s FFprobe path.
 
 ## Keep local files out of Git
 

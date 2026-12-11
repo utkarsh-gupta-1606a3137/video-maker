@@ -49,7 +49,7 @@ For each material cue, use the [handoff format](references/handoff.md#pass-1-vis
 
 Before asset search, use the [sound planning examples](../../reuse-first-production.md#plan-sound-by-event-or-section). Decide which visible events need an audible effect and whether sections use music, ambience, or narration alone. Name the sound the viewer should hear and link it to the visible event or section.
 
-Give the draft cue decisions to the main agent for [reuse-first resource selection](../../reuse-first-production.md) before you time the board. Use the resource plan's asset IDs and adaptations in the board. Send any proposed change to cue purpose or necessity back to the Visual Director. For a clip, name the action and the part that must stay visible.
+Give the draft cue decisions to the main agent for [reuse-first resource selection](../../run.md#resource-selection-for-every-new-run) before you time the board. Use the resource plan's asset IDs and adaptations in the board. Send any proposed change to cue purpose or necessity back to the Visual Director. For a clip, name the action and the part that must stay visible.
 
 ## Pass 2. Specify the timed storyboard
 

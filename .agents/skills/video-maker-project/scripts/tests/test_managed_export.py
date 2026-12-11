@@ -82,6 +82,27 @@ class ManagedExportTests(unittest.TestCase):
                            "visible_change": "The record opens."}],
         )
 
+    def test_optional_resource_review_must_pass_for_the_current_plan(self):
+        plan = self.write("resource-plan.md", "Use the desk illustration.")
+        report = {
+            "stage": "resource-selection", "candidate": digest_file(plan),
+            "verdict": "pass", "coverage": "Checked the desk and its usable layers.", "findings": [],
+        }
+        review_role = "asset-resource-review=reviews/resources.json"
+        plan_role = "asset-resource-plan=resource-plan.md"
+        self.write("reviews/resources.json", json.dumps(report))
+        stage_candidate(self.run, self.state, "board", [*self.board, plan_role, review_role])
+        self.write("resource-plan.md", "Use the desk and a separate phone layer.")
+        with self.assertRaisesRegex(ValueError, "stage and candidate"):
+            stage_candidate(self.run, self.state, "board", [*self.board, plan_role, review_role])
+        with self.assertRaisesRegex(ValueError, "asset-resource-plan"):
+            stage_candidate(self.run, self.state, "board", [*self.board, review_role])
+        report.update(candidate=digest_file(plan), verdict="changes_needed")
+        self.write("reviews/resources.json", json.dumps(report))
+        with self.assertRaisesRegex(ValueError, "passing review"):
+            stage_candidate(self.run, self.state, "board", [*self.board, plan_role, review_role])
+        stage_candidate(self.run, self.state, "board", [*self.board, plan_role])
+
     def test_visual_review_rejects_still_only_pass(self):
         proof = self.review("board", self.board, visual_evidence={
             "closed.png": "Closed record.", "open.png": "Opened record.",

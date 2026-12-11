@@ -262,7 +262,7 @@ def stage_candidate(run_dir, state, stage, specifications, *, before_export=Fals
     required = set(OUTPUTS[stage])
     if visual_role and state.get("require_visual_evidence"):
         required.add(visual_role)
-    if stage == "board" and state.get("require_resource_plan"):
+    if stage == "board" and (state.get("require_resource_plan") or "asset-resource-review" in paths):
         required.add("asset-resource-plan")
     if stage == "production" and before_export:
         required.remove("mp4")
@@ -282,6 +282,10 @@ def stage_candidate(run_dir, state, stage, specifications, *, before_export=Fals
         if mode.get("app_dir") and load_binding(run_dir)[0] != Path(mode["app_dir"]):
             raise ValueError("The Remotion binding does not match the app selected at run creation.")
     artifacts = {role: fingerprint(run_dir, role, path) for role, path in paths.items()}
+    if "asset-resource-review" in artifacts:
+        review = artifacts["asset-resource-review"]
+        plan_digest = artifacts["asset-resource-plan"]["sha256"]
+        verify_review(run_dir / review["path"], review, "resource-selection", plan_digest)
     if visual_role in paths:
         preview_frames(run_dir / artifacts[visual_role]["path"])
     if stage == "script":
@@ -404,7 +408,7 @@ def arguments():
             command.add_argument("--artifact", action="append", required=True, metavar="ROLE=PATH")
         if name == "accept":
             command.add_argument("--note", default="", help="short handoff check or decision")
-            command.add_argument("--review", type=Path, help="JSON result for the exact review candidate")
+            command.add_argument("--review", required=True, type=Path, help="JSON result for the exact review candidate")
         if name == "reopen":
             command.add_argument("--reason", required=True)
     return parser.parse_args()

@@ -26,11 +26,17 @@ Use a simple diagram, time sequence, or small set of values when it makes a hard
 ## Choose and check the example
 
 1. State the inference you want the example to support. Identify the condition that makes it true.
-2. Try a small case from the subject. Keep the parts needed for the inference and remove other details. For a comparison, hold the other relevant details steady where practical. Make invented details recognizable as part of the illustration. Use the lesson source for factual claims.
-3. Use an analogy when a more familiar relationship will make the subject easier to follow. Show that relationship in the familiar case, name or show the corresponding parts and relationship in the subject, and explain the subject directly. State the limit that prevents a likely wrong inference. Use a direct example if the analogy adds setup work or cannot preserve the key relationship.
+2. For a conceptual lesson, start with a short story the audience can picture. Give someone a goal, show the action and the condition that changes its result, and let that result raise the next question. Use the same person, object, or task while it helps. Keep only details that affect the inference. For a comparison, keep other relevant conditions the same where practical. Mark invented details as illustrative. Use the lesson source for factual claims.
+3. Show how the story's cause and result apply to the real subject. For an analogy, identify the corresponding parts and state any limit that prevents a likely wrong inference. Use a direct example when it teaches the same idea with less explanation or preserves a necessary condition that the story would distort. Record the example and the specific reason in the brief or standalone orientation. For example, when the viewer must explain why SQL rejects a row with an unknown comparison, the actual rows and predicate can expose the three-valued logic directly.
 4. Walk through the example as a first-time viewer. Check what they have to know, what they can see when the narrator needs it, and whether the outcome follows. If the goal is to apply the idea, try one small variation that changes the answer or a new case where the same reasoning should work. A spoken prediction needs enough evidence to answer and a reveal that explains why.
 
 **Example.** If the goal is to explain why the scheduling choice can change, use one free worker and three waiting jobs. Show the oldest job going first under first in, first out (FIFO). Now make that job a ten-minute report and show two one-second jobs waiting behind it. Explain why a rule that picks the shortest waiting job first would reduce the short jobs' wait in this example. Then make the report due in exactly ten minutes. Ask which job to start if meeting the report's deadline is the goal. State or show any assumptions the answer depends on, such as the estimated run times and when the deadline starts. If the lesson instead asks how to apply FIFO, use the same queue to demonstrate the steps and show which job is next.
+
+## Connect one solved problem to the next
+
+When one solution makes the next problem visible, write a short spoken bridge. Start with what worked in the example. Change one condition and say where and when the design can now fail. Show the consequence and give the viewer a question the next scene will answer. Keep the same case when it still fits. A separate topic needs only a clear introduction.
+
+For example: “Checkout can finish as soon as the queue stores the job. Now follow that same order. The provider accepts the email, but the worker stops before it tells the queue. How can the queue tell whether the send finished?” Use the language of the lesson and vary the wording with the case.
 
 ## Open a system design lesson with a problem to solve
 

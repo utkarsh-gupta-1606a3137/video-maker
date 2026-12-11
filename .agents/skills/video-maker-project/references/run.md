@@ -1,6 +1,6 @@
 # Stage and resume contract
 
-Use the run-state helper for the [selected Remotion mode](#remotion-mode-and-commands). Use paths inside the run folder. Save pending issues and decisions in `decisions.md`. Keep the candidate, reviewer result, and test evidence tied to the same revision. Follow the [review contract](team-review.md).
+For a project run, `<helper>` is this project’s [run_state.py](../scripts/run_state.py). `<scripts>` is its directory and `<skill>` is the folder containing this skill’s SKILL.md. Use artifact paths relative to the run folder. Use the [recorded Remotion mode](#remotion-mode-and-commands) for app and export commands. Save pending issues and decisions in `decisions.md`. Keep the candidate, reviewer result, and test evidence tied to the same revision. Follow the [review contract](team-review.md).
 
 ```bash
 python3 <helper> init <run-dir>
@@ -28,7 +28,7 @@ Use the explicitly requested channel profile first, then the file named by `chan
 - When reviewing a completed run or receiving later feedback, identify any concrete
   issue that changes a future decision. Keep run-specific evidence in
   `decisions.md` when working in the run. Put the reusable trial in the owning
-  skill's `LEARNINGS.md` when updating the skills is in scope. Capture the
+  role’s `LEARNINGS.md` for a role-specific decision, or in [workflow trials](../LEARNINGS.md) for a decision shared across stages. Resource selection uses the workflow files for shared practices and preferences. Update skill files when skill maintenance is in scope. Capture the
   observation, affected scope, proposed practice, and what to check on another
   use. Record reports and verified findings as such. A run without a new lesson
   needs no entry.
@@ -37,8 +37,7 @@ Use the explicitly requested channel profile first, then the file named by `chan
   existing handoff review. Keep detailed worked examples in
   `references/learnings/` and link them from the entry that uses them.
 - When use across examples supports a stable practice and skill maintenance is
-  authorized, incorporate its distilled guidance into the owning `SKILL.md`
-  or its regular reference. Remove the promoted or superseded trial and link any
+  authorized, move its tested guidance into the owning role’s `guide.md`, the manager’s `SKILL.md`, or the reference that controls that decision. Remove the promoted or superseded trial and link any
   supporting example that still serves the core instruction. An empty learnings
   file is a valid state.
 - Keep `MEMORY.md` for approved choices among acceptable approaches. Larger
@@ -47,16 +46,16 @@ Use the explicitly requested channel profile first, then the file named by `chan
 
 ## Production stages
 
-The main chat performs each stage and prepares evidence for its [review checklist](review-checklists.md).
+The main chat does the work. Open the row for the current stage. Each author guide links to its own trials in `LEARNINGS.md` and approved preferences in `MEMORY.md`. Carry the applicable choices from the brief and trial checks into the [review assignment](team-review.md#give-the-reviewer-its-evidence).
 
-| Stage | Main chat work and acceptance check | Artifact roles |
-|---|---|---|
-| `brief` | Save the source and brief for independent review. Snapshot material external inputs. | `source`, `brief` |
-| `script` | Use the [scriptwriter guide](stages/educational-scriptwriter/guide.md). Write the master and export the spoken spans. Record effective narration settings before approval. Verify the spoken export and obtain script review before synthesis. | `master`, `speech`, `speech-settings` |
-| `narration` | Generate the WAV and word timestamps. Check identity and timing bounds. Provide written review evidence and record open playback questions. | `audio`, `timestamps`, `vaani-job` |
-| `analysis` | Use the [timing guide](stages/narration-analyzer/guide.md). Map the approved script to the recording. Check material occurrences, boundaries and uncertainty with the timing reviewer. | `analysis` |
-| `board` | Use the Visual Director's [timed storyboard format](stages/visual-director/references/handoff.md#pass-2-timed-storyboard). Review scene states, timed motion, sound, and any conditions the build must preserve. Check the resource plan and screen copy. | `board`, `asset-resource-plan`, `asset-visual-samples`, and required source assets |
-| `production` | Use the [Remotion producer guide](stages/remotion-video-producer/guide.md). Run preflight. Build and verify the independent screen-content review before export. Validate the MP4. Give the export to the user for playback. | `project`, `manifest`, `visual-evidence`, `mp4` |
+| Stage | Author guide and handoff | Independent review | Artifact roles |
+|---|---|---|---|
+| `brief` | Save the source and brief. Snapshot material external inputs. Apply the [channel and workflow preferences](#channel-preferences). | [Brief](review-checklists.md#brief) | `source`, `brief` |
+| `script` | Use the [scriptwriter guide](stages/educational-scriptwriter/guide.md). Write the master, export the spoken spans, compare them and [record the speech settings](#local-tools) before approval. | [Script](review-checklists.md#script), before synthesis | `master`, `speech`, `speech-settings` |
+| `narration` | Use the [Vaani procedure](#local-tools). Check the WAV, word times and completed job against the accepted speech and settings. Record open playback questions. | [Narration](review-checklists.md#narration) | `audio`, `timestamps`, `vaani-job` |
+| `analysis` | Use the [timing guide](stages/narration-analyzer/guide.md). Map each spoken span to the recording. Identify repeated or uncertain words and the time evidence for each material cue. | [Timing analysis](review-checklists.md#timing-analysis) | `analysis` |
+| `board` | Start with the [Visual Director guide](stages/visual-director/guide.md). Set the cue intent, [select resources](#resource-selection-for-every-new-run), then complete the [timed storyboard](stages/visual-director/references/handoff.md#pass-2-timed-storyboard) and [render draft frames](team-review.md#review-rendered-scenes). Record required scene states, motion, sound and screen copy. | [Storyboard](review-checklists.md#storyboard), including the resource plan. Add a separate resource review only for the [shared-app pilot](#resource-selection-pilot). | `board`, `asset-resource-plan`, `asset-visual-samples`, and required source assets |
+| `production` | Use the [Remotion producer guide](stages/remotion-video-producer/guide.md). Run preflight, build the approved scenes and prepare frame evidence. After review, use [managed export](#managed-export), validate the MP4 and give it to the user for playback. | [Built composition](review-checklists.md#built-composition) before export. The main chat runs the [technical checks](review-checklists.md#technical-checks-run-by-the-main-chat). | `project`, `manifest`, `visual-evidence`, `mp4` |
 
 Run the compact input checks from the selected run-state helper's scripts directory. Use the reports as evidence for script and narration reviews.
 
@@ -99,7 +98,7 @@ Before script acceptance, record the effective settings for the approved spoken 
 
 ```bash
 python3 <scripts>/narration_provenance.py --vaani-dir "<vaani-dir>" \
-  --speech "<run-dir>/speech.txt" --language hi --voice utkarsh \
+  --speech "<run-dir>/speech.txt" --language hi \
   > "<run-dir>/speech-settings.json"
 ```
 
@@ -130,7 +129,9 @@ For short videos, check important spoken terms in a short take and use the resul
 
 ## Remotion mode and commands
 
-For a new run, `./setup new` records the app in `remotion_dir` when configured, even when `--directory` puts the run elsewhere. Use `./setup new --standalone` to select standalone production explicitly. If the user supplies a project, use that project and its supported run mode. When resuming, use the app and composition ID recorded in `remotion.json` or the accepted standalone project. Use the browser and FFprobe for that app or project. Open Studio for the user when the user requests a preview.
+Create every new run in the app set by `remotion_dir` in `config.local.json`. The run folder can be elsewhere. A different folder changes where the handoffs and MP4 go. The editable composition stays in the shared app.
+
+If the app is missing, repair its path or checkout. If it is read-only, use scoped access for the shared app when available. Continue the brief, script and other work that can run with the available inputs. Leave composition work pending until the app is ready. On resume, use the saved composition and app in `remotion.json`, or use the [existing editable project](#standalone-project) for an older run. Open Studio when the user requests a preview.
 
 ### Shared app
 
@@ -156,19 +157,16 @@ Run the first validator command before building. Before export, fingerprint the 
 
 ### Standalone project
 
-For a new standalone project, run `./setup scaffold "<run-dir>"` from the project root. This copies the pinned starter to `remotion-project/`. Export from the editable project. Use the [production validator](../scripts/check_production.py) for standalone preflight and export checks.
+Use this section only when an older run already has its own editable Remotion project. Open the project recorded in `run-state.json`, or the existing `remotion-project/` folder. If that source is missing, recover it from the original files or backup.
 
-Use the [managed export command](#managed-export) for the deliverable MP4.
-
-Run the validator from the editable project:
+For a repair that needs new assets, check supplied files, existing local parts and earlier work. Record the path, revision, required credit and change in the resource plan. Keep the files with the existing project. Use its lockfile, composition ID, browser and FFprobe. From that project, run these checks before build and after [managed export](#managed-export), respectively.
 
 ```bash
+python3 "<skill>/scripts/check_production.py" production.json --ffprobe "<ffprobe>"
 python3 "<skill>/scripts/check_production.py" production.json --ffprobe "<ffprobe>" --export-root "<run-dir>" --check-export "exports/<video>.mp4"
 ```
 
-Use the real composition ID if it differs from the starter's `Video`. If the render browser reports a macOS Mach port permission error, retry the scoped render command with local execution approval when available. The validator checks the MP4 in the run's `exports/` folder. Accept that file after validation. Preserve earlier exports when delivering a new revision unless the user requests replacement.
-
-Use the built editable directory as `project` and its `production.json` as `manifest` for the screen-review candidate and production acceptance. Store review files outside the editable project.
+For review and acceptance, set `project` to the existing editable folder and `manifest` to its `production.json`. Keep review evidence in the run folder outside the editable project.
 
 ## Managed export
 
@@ -181,7 +179,7 @@ python3 -B <scripts>/managed_export.py "<run-dir>" \
   --output exports/<video>.mp4 --browser-executable "<browser>"
 ```
 
-For a standalone run, set the project to the editable directory and the manifest to its `production.json`. Supply `--composition` if its ID differs from `Video`. Use the project helper for a shared Remotion run and the installed helper for an installed standalone run. Use the media validator on the rendered MP4 before acceptance and delivery.
+Use this checkout’s [managed export helper](../scripts/managed_export.py). For [an older run with an existing project](#standalone-project), pass its editable directory and manifest. Supply `--composition` when its ID differs from `Video`. Use the media validator on the rendered MP4 before acceptance and delivery.
 
 ## Changes after acceptance
 
